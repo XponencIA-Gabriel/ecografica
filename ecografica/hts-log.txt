@@ -1,0 +1,388 @@
+HTTrack3.49-2+htsswf+htsjava launched on Tue, 31 Mar 2026 18:16:38 at https://ecografica.com.ar/ +*.png +*.gif +*.jpg +*.jpeg +*.css +*.js -ad.doubleclick.net/* -mime:application/foobar
+(winhttrack -qwC2%Ps2u1%s%uN0%I0p3DaK0H0%kf2A25000%f#f -F "Mozilla/4.5 (compatible; HTTrack 3.0x; Windows 98)" -%F "<!-- Mirrored from %s%s by HTTrack Website Copier/3.x [XR&CO'2014], %s -->" -%l "en, *" https://ecografica.com.ar/ -O1 "C:\My Web Sites\ecografica" +*.png +*.gif +*.jpg +*.jpeg +*.css +*.js -ad.doubleclick.net/* -mime:application/foobar )
+
+Information, Warnings and Errors reported for this mirror:
+note:	the hts-log.txt file, and hts-cache folder, may contain sensitive information,
+	such as username/password authentication for websites mirrored in this project
+	do not share these files/folders if you want these information to remain private
+
+18:19:10	Warning: 	Moved Permanently for https://ecografica.com.ar/?product_cat=maquinas
+18:19:10	Warning: 	File has moved from https://ecografica.com.ar/?product_cat=maquinas to https://ecografica.com.ar/categoria-producto/maquinas/
+18:19:11	Warning: 	Moved Permanently for https://ecografica.com.ar/?product_cat=publicidad
+18:19:11	Warning: 	File has moved from https://ecografica.com.ar/?product_cat=publicidad to https://ecografica.com.ar/categoria-producto/publicidad/
+18:19:44	Warning: 	Moved Permanently for https://ecografica.com.ar/?product_cat=grafica-digital
+18:19:44	Warning: 	File has moved from https://ecografica.com.ar/?product_cat=grafica-digital to https://ecografica.com.ar/categoria-producto/grafica-digital/
+18:21:49	Error: 	"Not Found" (404) at link https://ecografica.com.ar/wp-content/plugins/woocommerce/assets/fonts/star.eot (from https://ecografica.com.ar/wp-content/themes/astra/assets/css/minified/compatibility/woocommerce/woocommerce-grid.min.css?ver=4.12.3)
+18:21:49	Error: 	"Not Found" (404) at link https://ecografica.com.ar/wp-content/plugins/woocommerce/assets/fonts/star.eot? (from https://ecografica.com.ar/wp-content/themes/astra/assets/css/minified/compatibility/woocommerce/woocommerce-grid.min.css?ver=4.12.3)
+18:21:49	Error: 	"Not Found" (404) at link https://ecografica.com.ar/wp-content/plugins/woocommerce/assets/fonts/WooCommerce.eot (from https://ecografica.com.ar/wp-content/themes/astra/assets/css/minified/compatibility/woocommerce/woocommerce-grid.min.css?ver=4.12.3)
+18:21:49	Error: 	"Not Found" (404) at link https://ecografica.com.ar/wp-content/plugins/woocommerce/assets/fonts/WooCommerce.eot? (from https://ecografica.com.ar/wp-content/themes/astra/assets/css/minified/compatibility/woocommerce/woocommerce-grid.min.css?ver=4.12.3)
+18:21:53	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1564
+18:21:53	Warning: 	File has moved from https://ecografica.com.ar/?p=1564 to https://ecografica.com.ar/presupuestar/
+18:25:24	Error: 	"Error when decompressing" (-1) at link https://ecografica.com.ar/producto/drum-‐-black-28k_color-fish-bitek‐/ (from https://ecografica.com.ar/categoria-producto/equipos-e-insumos-para-impresoras-y-pc/)
+18:25:27	Error: 	"Error when decompressing" (-1) at link https://ecografica.com.ar/producto/drum-‐-cyan-28k_color-fish-bitek‐/ (from https://ecografica.com.ar/categoria-producto/equipos-e-insumos-para-impresoras-y-pc/)
+18:25:27	Error: 	"Error when decompressing" (-1) at link https://ecografica.com.ar/producto/drum-‐-magenta-28k_color-fish-bitek‐/ (from https://ecografica.com.ar/categoria-producto/equipos-e-insumos-para-impresoras-y-pc/)
+18:25:27	Error: 	"Error when decompressing" (-1) at link https://ecografica.com.ar/producto/drum-‐-yellow-28k-_color-fish-bitek‐/ (from https://ecografica.com.ar/categoria-producto/equipos-e-insumos-para-impresoras-y-pc/)
+18:25:33	Error: 	"Error when decompressing" (-1) at link https://ecografica.com.ar/producto/toner-‐-black-11k_color-fish-bitek‐/ (from https://ecografica.com.ar/categoria-producto/equipos-e-insumos-para-impresoras-y-pc/)
+18:25:37	Error: 	"Error when decompressing" (-1) at link https://ecografica.com.ar/producto/toner-‐-cyan-11-5k_color-fish-bitek‐-oki-brand/ (from https://ecografica.com.ar/categoria-producto/equipos-e-insumos-para-impresoras-y-pc/)
+18:25:37	Error: 	"Error when decompressing" (-1) at link https://ecografica.com.ar/producto/toner-‐-magenta-11-5k_color-fish-bitek‐/ (from https://ecografica.com.ar/categoria-producto/equipos-e-insumos-para-impresoras-y-pc/)
+18:25:37	Error: 	"Error when decompressing" (-1) at link https://ecografica.com.ar/producto/transfer-belt-‐-60k/ (from https://ecografica.com.ar/categoria-producto/equipos-e-insumos-para-impresoras-y-pc/)
+18:25:38	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=20
+18:25:38	Warning: 	File has moved from https://ecografica.com.ar/?p=20 to https://ecografica.com.ar/contacto/
+18:25:38	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=16
+18:25:38	Warning: 	File has moved from https://ecografica.com.ar/?p=16 to https://ecografica.com.ar/mi-cuenta/
+18:26:09	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1948
+18:26:09	Warning: 	File has moved from https://ecografica.com.ar/?p=1948 to https://ecografica.com.ar/producto/fly-banner-90-x-3-30/
+18:26:32	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1947
+18:26:32	Warning: 	File has moved from https://ecografica.com.ar/?p=1947 to https://ecografica.com.ar/producto/fly-banner-90-x-2-50/
+18:27:06	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1946
+18:27:06	Warning: 	File has moved from https://ecografica.com.ar/?p=1946 to https://ecografica.com.ar/producto/fly-banner-60-x-1-70/
+18:27:44	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1945
+18:27:44	Warning: 	File has moved from https://ecografica.com.ar/?p=1945 to https://ecografica.com.ar/producto/portabanner-exterio-base-rellena-de-arena-8-kilos-90-x-1-90/
+18:28:09	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1944
+18:28:09	Warning: 	File has moved from https://ecografica.com.ar/?p=1944 to https://ecografica.com.ar/producto/back-de-prensa-4x2/
+18:28:40	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1943
+18:28:40	Warning: 	File has moved from https://ecografica.com.ar/?p=1943 to https://ecografica.com.ar/producto/back-de-prensa-3x2-2/
+18:28:54	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1942
+18:28:54	Warning: 	File has moved from https://ecografica.com.ar/?p=1942 to https://ecografica.com.ar/producto/back-de-prensa-2x2-2/
+18:29:07	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1941
+18:29:07	Warning: 	File has moved from https://ecografica.com.ar/?p=1941 to https://ecografica.com.ar/producto/back-de-prensa-150x2/
+18:29:24	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=3
+18:29:24	Warning: 	File has moved from https://ecografica.com.ar/?p=3 to https://ecografica.com.ar/politica-privacidad/
+18:29:26	Error: 	"Method Not Allowed" (405) at link https://ecografica.com.ar/xmlrpc.php (from https://ecografica.com.ar/politica-privacidad/)
+18:29:34	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1740
+18:29:34	Warning: 	File has moved from https://ecografica.com.ar/?p=1740 to https://ecografica.com.ar/producto/2-banner-300x200-back-de-prensa-con-portabanner-4-soportes/
+18:29:47	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1789
+18:29:47	Warning: 	File has moved from https://ecografica.com.ar/?p=1789 to https://ecografica.com.ar/producto/back-de-prensa-2x2/
+18:29:57	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1787
+18:29:57	Warning: 	File has moved from https://ecografica.com.ar/?p=1787 to https://ecografica.com.ar/producto/back-de-prensa-3x2/
+18:30:03	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1728
+18:30:03	Warning: 	File has moved from https://ecografica.com.ar/?p=1728 to https://ecografica.com.ar/producto/banner-200x200-back-de-prensa-con-portabanner-3-soportes/
+18:30:09	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1727
+18:30:09	Warning: 	File has moved from https://ecografica.com.ar/?p=1727 to https://ecografica.com.ar/producto/banner-300x200-back-de-prensa-con-portabanner-4-soportes/
+18:30:15	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1738
+18:30:15	Warning: 	File has moved from https://ecografica.com.ar/?p=1738 to https://ecografica.com.ar/producto/3-banners-impresos-y-portabanners-90x190-doble-tensor-metal/
+18:30:23	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1736
+18:30:23	Warning: 	File has moved from https://ecografica.com.ar/?p=1736 to https://ecografica.com.ar/producto/banner-impreso-con-soporte-roll-up-evento-publicidad/
+18:30:28	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1786
+18:30:28	Warning: 	File has moved from https://ecografica.com.ar/?p=1786 to https://ecografica.com.ar/producto/banner-doble-tensor-090190m/
+18:30:44	Warning: 	Moved Permanently for https://ecografica.com.ar/tienda/page/1/
+18:30:44	Warning: 	File has moved from https://ecografica.com.ar/tienda/page/1/ to https://ecografica.com.ar/tienda/
+18:32:44	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1780
+18:32:44	Warning: 	File has moved from https://ecografica.com.ar/?p=1780 to https://ecografica.com.ar/producto/5-000-folletos-en-papel-ilustracion-115-gr-entrega-en-10-dias/
+18:32:47	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1733
+18:32:47	Warning: 	File has moved from https://ecografica.com.ar/?p=1733 to https://ecografica.com.ar/producto/500-stickers-personalizados-calcomanias-de-4-cm/
+18:32:53	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1792
+18:32:53	Warning: 	File has moved from https://ecografica.com.ar/?p=1792 to https://ecografica.com.ar/producto/etiquetas-para-envases-x200-u/
+18:32:56	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1794
+18:32:56	Warning: 	File has moved from https://ecografica.com.ar/?p=1794 to https://ecografica.com.ar/producto/etiquetas-para-envases-x1000-u/
+18:32:57	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1795
+18:32:57	Warning: 	File has moved from https://ecografica.com.ar/?p=1795 to https://ecografica.com.ar/producto/etiquetas-para-envases-x3500-u/
+18:32:59	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1793
+18:32:59	Warning: 	File has moved from https://ecografica.com.ar/?p=1793 to https://ecografica.com.ar/producto/etiquetas-para-envases-x500-u/
+18:33:07	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1796
+18:33:07	Warning: 	File has moved from https://ecografica.com.ar/?p=1796 to https://ecografica.com.ar/producto/etiquetas-para-envases-x5000-u/
+18:33:09	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1754
+18:33:09	Warning: 	File has moved from https://ecografica.com.ar/?p=1754 to https://ecografica.com.ar/producto/folletos-en-papel-ilustracion-115gr-1-000-unidades/
+18:33:11	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1767
+18:33:11	Warning: 	File has moved from https://ecografica.com.ar/?p=1767 to https://ecografica.com.ar/producto/folletos-en-papel-ilustracion-115gr-5000-unidades/
+18:33:14	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1797
+18:33:14	Warning: 	File has moved from https://ecografica.com.ar/?p=1797 to https://ecografica.com.ar/producto/stickers-4x4-cm-x200-u/
+18:33:15	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1799
+18:33:15	Warning: 	File has moved from https://ecografica.com.ar/?p=1799 to https://ecografica.com.ar/producto/stickers-4x4-x1000-u/
+18:33:17	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1800
+18:33:17	Warning: 	File has moved from https://ecografica.com.ar/?p=1800 to https://ecografica.com.ar/producto/stickers-4x4-x3500-u/
+18:33:22	Warning: 	Moved Permanently for https://ecografica.com.ar/categoria-producto/grafica-digital/page/1/
+18:33:22	Warning: 	File has moved from https://ecografica.com.ar/categoria-producto/grafica-digital/page/1/ to https://ecografica.com.ar/categoria-producto/grafica-digital/
+18:33:26	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1855
+18:33:26	Warning: 	File has moved from https://ecografica.com.ar/?p=1855 to https://ecografica.com.ar/producto/4-inch-fuser/
+18:33:32	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1852
+18:33:32	Warning: 	File has moved from https://ecografica.com.ar/?p=1852 to https://ecografica.com.ar/producto/6-inch-fuser/
+18:33:35	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1847
+18:33:35	Warning: 	File has moved from https://ecografica.com.ar/?p=1847 to https://ecografica.com.ar/producto/8-5-inch-fuser/
+18:33:39	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1835
+18:33:39	Warning: 	File has moved from https://ecografica.com.ar/?p=1835 to https://ecografica.com.ar/producto/toner-yellow-11-5k_-color-fish-bitek/
+18:33:45	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1910
+18:33:45	Warning: 	File has moved from https://ecografica.com.ar/?p=1910 to https://ecografica.com.ar/producto/any-002-aq/
+18:33:45	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1912
+18:33:45	Warning: 	File has moved from https://ecografica.com.ar/?p=1912 to https://ecografica.com.ar/producto/anypress-side4-1/
+18:33:45	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1922
+18:33:45	Warning: 	File has moved from https://ecografica.com.ar/?p=1922 to https://ecografica.com.ar/producto/bizpress-13r/
+18:33:45	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1920
+18:33:45	Warning: 	File has moved from https://ecografica.com.ar/?p=1920 to https://ecografica.com.ar/producto/digitalrotary-rpc9155/
+18:33:45	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1914
+18:33:45	Warning: 	File has moved from https://ecografica.com.ar/?p=1914 to https://ecografica.com.ar/producto/oki-pro-1050/
+18:33:45	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1916
+18:33:45	Warning: 	File has moved from https://ecografica.com.ar/?p=1916 to https://ecografica.com.ar/producto/starcut/
+18:33:45	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1938
+18:33:45	Warning: 	File has moved from https://ecografica.com.ar/?p=1938 to https://ecografica.com.ar/producto/portabanner-apaisado-280-x-90/
+18:34:03	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=14
+18:34:03	Warning: 	File has moved from https://ecografica.com.ar/?p=14 to https://ecografica.com.ar/carrito/
+18:34:03	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=7ca57a9f85a19a6e4b9a248c1daca185&_wpnonce=503b389b4a
+18:34:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=7ca57a9f85a19a6e4b9a248c1daca185&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:03	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=de03beffeed9da5f3639a621bcab5dd4&_wpnonce=503b389b4a
+18:34:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=de03beffeed9da5f3639a621bcab5dd4&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:03	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=1f71e393b3809197ed66df836fe833e5&_wpnonce=503b389b4a
+18:34:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=1f71e393b3809197ed66df836fe833e5&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:03	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=2d00f43f07911355d4151f13925ff292&_wpnonce=503b389b4a
+18:34:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=2d00f43f07911355d4151f13925ff292&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:03	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=6f2688a5fce7d48c8d19762b88c32c3b&_wpnonce=503b389b4a
+18:34:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=6f2688a5fce7d48c8d19762b88c32c3b&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=c3395dd46c34fa7fd8d729d8cf88b7a8&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=c3395dd46c34fa7fd8d729d8cf88b7a8&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=7af6266cc52234b5aa339b16695f7fc4&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=7af6266cc52234b5aa339b16695f7fc4&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=519c84155964659375821f7ca576f095&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=519c84155964659375821f7ca576f095&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=54f5f4071faca32ad5285fef87b78646&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=54f5f4071faca32ad5285fef87b78646&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=ecd62de20ea67e1c2d933d311b08178a&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=ecd62de20ea67e1c2d933d311b08178a&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=d860bd12ce9c026814bbdfc1c573f0f5&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=d860bd12ce9c026814bbdfc1c573f0f5&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=7137debd45ae4d0ab9aa953017286b20&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=7137debd45ae4d0ab9aa953017286b20&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=515ab26c135e92ed8bf3a594d67e4ade&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=515ab26c135e92ed8bf3a594d67e4ade&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=84c6494d30851c63a55cdb8cb047fadd&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=84c6494d30851c63a55cdb8cb047fadd&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=c0d0e461de8d0024aebcb0a7c68836df&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=c0d0e461de8d0024aebcb0a7c68836df&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=6449f44a102fde848669bdd9eb6b76fa&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=6449f44a102fde848669bdd9eb6b76fa&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=f63f65b503e22cb970527f23c9ad7db1&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=f63f65b503e22cb970527f23c9ad7db1&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=4fa53be91b4933d536748a60458b9797&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=4fa53be91b4933d536748a60458b9797&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=231141b34c82aa95e48810a9d1b33a79&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=231141b34c82aa95e48810a9d1b33a79&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=e8fd4a8a5bab2b3785d794ab51fef55c&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=e8fd4a8a5bab2b3785d794ab51fef55c&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=8d9fc2308c8f28d2a7d2f6f48801c705&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=8d9fc2308c8f28d2a7d2f6f48801c705&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=0533a888904bd4867929dffd884d60b8&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=0533a888904bd4867929dffd884d60b8&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=6ae07dcb33ec3b7c814df797cbda0f87&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=6ae07dcb33ec3b7c814df797cbda0f87&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:05	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=eb1e78328c46506b46a4ac4a1e378b91&_wpnonce=503b389b4a
+18:34:05	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=eb1e78328c46506b46a4ac4a1e378b91&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=82cadb0649a3af4968404c9f6031b233&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=82cadb0649a3af4968404c9f6031b233&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=4888241374e8c62ddd9b4c3cfd091f96&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=4888241374e8c62ddd9b4c3cfd091f96&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=728f206c2a01bf572b5940d7d9a8fa4c&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=728f206c2a01bf572b5940d7d9a8fa4c&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=57c0531e13f40b91b3b0f1a30b529a1d&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=57c0531e13f40b91b3b0f1a30b529a1d&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=dfce06801e1a85d6d06f1fdd4475dacd&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=dfce06801e1a85d6d06f1fdd4475dacd&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=85f007f8c50dd25f5a45fca73cad64bd&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=85f007f8c50dd25f5a45fca73cad64bd&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=2647c1dba23bc0e0f9cdf75339e120d2&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=2647c1dba23bc0e0f9cdf75339e120d2&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=d757719ed7c2b66dd17dcee2a3cb29f4&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=d757719ed7c2b66dd17dcee2a3cb29f4&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=06a15eb1c3836723b53e4abca8d9b879&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=06a15eb1c3836723b53e4abca8d9b879&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:34:06	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=ad4cc1fb9b068faecfb70914acc63395&_wpnonce=503b389b4a
+18:34:06	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=ad4cc1fb9b068faecfb70914acc63395&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:35:39	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1790
+18:35:39	Warning: 	File has moved from https://ecografica.com.ar/?p=1790 to https://ecografica.com.ar/producto/portabanner-3x2/
+18:35:53	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1940
+18:35:53	Warning: 	File has moved from https://ecografica.com.ar/?p=1940 to https://ecografica.com.ar/producto/portabanner-doble-faz-pie-en-h/
+18:36:04	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1791
+18:36:04	Warning: 	File has moved from https://ecografica.com.ar/?p=1791 to https://ecografica.com.ar/producto/portabanner-2x2/
+18:36:18	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1732
+18:36:18	Warning: 	File has moved from https://ecografica.com.ar/?p=1732 to https://ecografica.com.ar/producto/banner-impreso-y-portabanner-90x190-doble-tensor-metalico/
+18:36:35	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1939
+18:36:35	Warning: 	File has moved from https://ecografica.com.ar/?p=1939 to https://ecografica.com.ar/producto/portabanner-apaisado-370-x-90/
+18:36:43	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1782
+18:36:43	Warning: 	File has moved from https://ecografica.com.ar/?p=1782 to https://ecografica.com.ar/producto/banner-roll-up-0-802m/
+18:36:52	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1937
+18:36:52	Warning: 	File has moved from https://ecografica.com.ar/?p=1937 to https://ecografica.com.ar/producto/portabanner-apaisado-190-x-90/
+18:37:04	Warning: 	Moved Permanently for https://ecografica.com.ar/categoria-producto/publicidad/page/1/
+18:37:04	Warning: 	File has moved from https://ecografica.com.ar/categoria-producto/publicidad/page/1/ to https://ecografica.com.ar/categoria-producto/publicidad/
+18:37:43	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1798
+18:37:43	Warning: 	File has moved from https://ecografica.com.ar/?p=1798 to https://ecografica.com.ar/producto/stickers-4x4-x500-u/
+18:37:44	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1801
+18:37:44	Warning: 	File has moved from https://ecografica.com.ar/?p=1801 to https://ecografica.com.ar/producto/stickers-4x4-x5000-u/
+18:37:47	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1804
+18:37:47	Warning: 	File has moved from https://ecografica.com.ar/?p=1804 to https://ecografica.com.ar/producto/stickers-5x5-x1000-u/
+18:37:51	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1802
+18:37:51	Warning: 	File has moved from https://ecografica.com.ar/?p=1802 to https://ecografica.com.ar/producto/stickers-5x5-x200-u/
+18:37:52	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1805
+18:37:52	Warning: 	File has moved from https://ecografica.com.ar/?p=1805 to https://ecografica.com.ar/producto/stickers-5x5-x3500-u/
+18:37:56	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1803
+18:37:56	Warning: 	File has moved from https://ecografica.com.ar/?p=1803 to https://ecografica.com.ar/producto/stickers-5x5-x500-u/
+18:37:58	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1807
+18:37:58	Warning: 	File has moved from https://ecografica.com.ar/?p=1807 to https://ecografica.com.ar/producto/stickers-5x5-x5000-u/
+18:38:02	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1811
+18:38:02	Warning: 	File has moved from https://ecografica.com.ar/?p=1811 to https://ecografica.com.ar/producto/stickers-6x6-x1000-u/
+18:38:03	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1809
+18:38:03	Warning: 	File has moved from https://ecografica.com.ar/?p=1809 to https://ecografica.com.ar/producto/stickers-6x6-x200-u/
+18:38:06	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1813
+18:38:06	Warning: 	File has moved from https://ecografica.com.ar/?p=1813 to https://ecografica.com.ar/producto/stickers-6x6-x3500-u/
+18:38:08	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1810
+18:38:08	Warning: 	File has moved from https://ecografica.com.ar/?p=1810 to https://ecografica.com.ar/producto/stickers-6x6-x500-u/
+18:38:13	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1814
+18:38:13	Warning: 	File has moved from https://ecografica.com.ar/?p=1814 to https://ecografica.com.ar/producto/stickers-6x6-x5000-u/
+18:38:16	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1830
+18:38:16	Warning: 	File has moved from https://ecografica.com.ar/?p=1830 to https://ecografica.com.ar/producto/tarjetas-de-presentacion-x1000-u/
+18:38:18	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1779
+18:38:18	Warning: 	File has moved from https://ecografica.com.ar/?p=1779 to https://ecografica.com.ar/producto/tarjetas-de-presentacion-x200-x500-x1000/
+18:38:21	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1827
+18:38:21	Warning: 	File has moved from https://ecografica.com.ar/?p=1827 to https://ecografica.com.ar/producto/tarjetas-de-presentacion-x500-u/
+18:38:23	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1742
+18:38:23	Warning: 	File has moved from https://ecografica.com.ar/?p=1742 to https://ecografica.com.ar/producto/vinilo-microperforado-impreso-1m-x-1m-autoadhesivo-vidriera/
+18:38:26	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1817
+18:38:26	Warning: 	File has moved from https://ecografica.com.ar/?p=1817 to https://ecografica.com.ar/producto/vinilo-microperforado-xm2/
+18:38:29	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1815
+18:38:29	Warning: 	File has moved from https://ecografica.com.ar/?p=1815 to https://ecografica.com.ar/producto/vinilo-o-lona-xm2/
+18:38:33	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1821
+18:38:33	Warning: 	File has moved from https://ecografica.com.ar/?p=1821 to https://ecografica.com.ar/producto/vinilo-para-pared-xm2/
+18:38:35	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=1819
+18:38:35	Warning: 	File has moved from https://ecografica.com.ar/?p=1819 to https://ecografica.com.ar/producto/vinilo-para-vidriera-xm2/
+18:38:38	Warning: 	Moved Permanently for https://ecografica.com.ar/categoria-producto/grafica-digital/stickers/page/1/
+18:38:38	Warning: 	File has moved from https://ecografica.com.ar/categoria-producto/grafica-digital/stickers/page/1/ to https://ecografica.com.ar/categoria-producto/grafica-digital/stickers/
+18:39:27	Warning: 	Moved Permanently for https://ecografica.com.ar/?p=15
+18:39:27	Warning: 	File has moved from https://ecografica.com.ar/?p=15 to https://ecografica.com.ar/finalizar-compra/
+18:39:27	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=de03beffeed9da5f3639a621bcab5dd4&_wpnonce=503b389b4a
+18:39:27	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=de03beffeed9da5f3639a621bcab5dd4&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:39:39	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=1f71e393b3809197ed66df836fe833e5&_wpnonce=503b389b4a
+18:39:39	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=1f71e393b3809197ed66df836fe833e5&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:39:51	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=2d00f43f07911355d4151f13925ff292&_wpnonce=503b389b4a
+18:39:51	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=2d00f43f07911355d4151f13925ff292&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:39:51	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=6f2688a5fce7d48c8d19762b88c32c3b&_wpnonce=503b389b4a
+18:39:51	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=6f2688a5fce7d48c8d19762b88c32c3b&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:02	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=c3395dd46c34fa7fd8d729d8cf88b7a8&_wpnonce=503b389b4a
+18:40:02	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=c3395dd46c34fa7fd8d729d8cf88b7a8&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:02	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=7af6266cc52234b5aa339b16695f7fc4&_wpnonce=503b389b4a
+18:40:02	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=7af6266cc52234b5aa339b16695f7fc4&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:13	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=519c84155964659375821f7ca576f095&_wpnonce=503b389b4a
+18:40:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=519c84155964659375821f7ca576f095&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=54f5f4071faca32ad5285fef87b78646&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=54f5f4071faca32ad5285fef87b78646&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=d860bd12ce9c026814bbdfc1c573f0f5&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=d860bd12ce9c026814bbdfc1c573f0f5&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=515ab26c135e92ed8bf3a594d67e4ade&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=515ab26c135e92ed8bf3a594d67e4ade&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=7137debd45ae4d0ab9aa953017286b20&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=7137debd45ae4d0ab9aa953017286b20&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=84c6494d30851c63a55cdb8cb047fadd&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=84c6494d30851c63a55cdb8cb047fadd&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=c0d0e461de8d0024aebcb0a7c68836df&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=c0d0e461de8d0024aebcb0a7c68836df&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=6449f44a102fde848669bdd9eb6b76fa&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=6449f44a102fde848669bdd9eb6b76fa&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=f63f65b503e22cb970527f23c9ad7db1&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=f63f65b503e22cb970527f23c9ad7db1&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=4fa53be91b4933d536748a60458b9797&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=4fa53be91b4933d536748a60458b9797&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=231141b34c82aa95e48810a9d1b33a79&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=231141b34c82aa95e48810a9d1b33a79&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=e8fd4a8a5bab2b3785d794ab51fef55c&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=e8fd4a8a5bab2b3785d794ab51fef55c&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=8d9fc2308c8f28d2a7d2f6f48801c705&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=8d9fc2308c8f28d2a7d2f6f48801c705&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=6ae07dcb33ec3b7c814df797cbda0f87&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=6ae07dcb33ec3b7c814df797cbda0f87&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=eb1e78328c46506b46a4ac4a1e378b91&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=eb1e78328c46506b46a4ac4a1e378b91&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=4888241374e8c62ddd9b4c3cfd091f96&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=4888241374e8c62ddd9b4c3cfd091f96&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=728f206c2a01bf572b5940d7d9a8fa4c&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=728f206c2a01bf572b5940d7d9a8fa4c&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=57c0531e13f40b91b3b0f1a30b529a1d&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=57c0531e13f40b91b3b0f1a30b529a1d&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=dfce06801e1a85d6d06f1fdd4475dacd&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=dfce06801e1a85d6d06f1fdd4475dacd&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=85f007f8c50dd25f5a45fca73cad64bd&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=85f007f8c50dd25f5a45fca73cad64bd&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=2647c1dba23bc0e0f9cdf75339e120d2&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=2647c1dba23bc0e0f9cdf75339e120d2&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=d757719ed7c2b66dd17dcee2a3cb29f4&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=d757719ed7c2b66dd17dcee2a3cb29f4&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=06a15eb1c3836723b53e4abca8d9b879&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=06a15eb1c3836723b53e4abca8d9b879&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:40:14	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=ad4cc1fb9b068faecfb70914acc63395&_wpnonce=503b389b4a
+18:40:14	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=ad4cc1fb9b068faecfb70914acc63395&_wpnonce=503b389b4a to http://ecografica.com.ar/finalizar-compra/
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=bf201d5407a6509fa536afc4b380577e&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=bf201d5407a6509fa536afc4b380577e&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=270edd69788dce200a3b395a6da6fdb7&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=270edd69788dce200a3b395a6da6fdb7&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=f22e4747da1aa27e363d86d40ff442fe&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=f22e4747da1aa27e363d86d40ff442fe&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=4a2ddf148c5a9c42151a529e8cbdcc06&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=4a2ddf148c5a9c42151a529e8cbdcc06&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=136f951362dab62e64eb8e841183c2a9&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=136f951362dab62e64eb8e841183c2a9&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=95e6834d0a3d99e9ea8811855ae9229d&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=95e6834d0a3d99e9ea8811855ae9229d&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=d25414405eb37dae1c14b18d6a2cac34&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=d25414405eb37dae1c14b18d6a2cac34&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=e8dfff4676a47048d6f0c4ef899593dd&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=e8dfff4676a47048d6f0c4ef899593dd&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=ac5dab2e99eee9cf9ec672e383691302&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=ac5dab2e99eee9cf9ec672e383691302&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=dc40b7120e77741d191c0d2b82cea7be&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=dc40b7120e77741d191c0d2b82cea7be&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=3fab5890d8113d0b5a4178201dc842ad&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=3fab5890d8113d0b5a4178201dc842ad&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=09b15d48a1514d8209b192a8b8f34e48&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=09b15d48a1514d8209b192a8b8f34e48&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=645098b086d2f9e1e0e939c27f9f2d6f&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=645098b086d2f9e1e0e939c27f9f2d6f&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=6e79ed05baec2754e25b4eac73a332d2&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=6e79ed05baec2754e25b4eac73a332d2&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=069654d5ce089c13f642d19f09a3d1c0&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=069654d5ce089c13f642d19f09a3d1c0&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=8c01a75941549a705cf7275e41b21f0d&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=8c01a75941549a705cf7275e41b21f0d&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=fface8385abbf94b4593a0ed53a0c70f&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=fface8385abbf94b4593a0ed53a0c70f&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=6e62a992c676f611616097dbea8ea030&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=6e62a992c676f611616097dbea8ea030&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=f0bbac6fa079f1e00b2c14c1d3c6ccf0&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=f0bbac6fa079f1e00b2c14c1d3c6ccf0&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=596dedf4498e258e4bdc9fd70df9a859&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=596dedf4498e258e4bdc9fd70df9a859&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=17c3433fecc21b57000debdf7ad5c930&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=17c3433fecc21b57000debdf7ad5c930&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:42:13	Warning: 	Found for https://ecografica.com.ar/carrito/?remove_item=f4a4da9aa7eadfd23c7bdb7cf57b3112&_wpnonce=503b389b4a
+18:42:13	Warning: 	File has moved from https://ecografica.com.ar/carrito/?remove_item=f4a4da9aa7eadfd23c7bdb7cf57b3112&_wpnonce=503b389b4a to http://ecografica.com.ar/carrito/?removed_item=1
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=f22e4747da1aa27e363d86d40ff442fe&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=f22e4747da1aa27e363d86d40ff442fe&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=4a2ddf148c5a9c42151a529e8cbdcc06&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=4a2ddf148c5a9c42151a529e8cbdcc06&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=bf201d5407a6509fa536afc4b380577e&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=bf201d5407a6509fa536afc4b380577e&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=136f951362dab62e64eb8e841183c2a9&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=136f951362dab62e64eb8e841183c2a9&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=e8dfff4676a47048d6f0c4ef899593dd&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=e8dfff4676a47048d6f0c4ef899593dd&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=3fab5890d8113d0b5a4178201dc842ad&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=3fab5890d8113d0b5a4178201dc842ad&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=ac5dab2e99eee9cf9ec672e383691302&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=ac5dab2e99eee9cf9ec672e383691302&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=dc40b7120e77741d191c0d2b82cea7be&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=dc40b7120e77741d191c0d2b82cea7be&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=09b15d48a1514d8209b192a8b8f34e48&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=09b15d48a1514d8209b192a8b8f34e48&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=645098b086d2f9e1e0e939c27f9f2d6f&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=645098b086d2f9e1e0e939c27f9f2d6f&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=6e79ed05baec2754e25b4eac73a332d2&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=6e79ed05baec2754e25b4eac73a332d2&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=8c01a75941549a705cf7275e41b21f0d&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=8c01a75941549a705cf7275e41b21f0d&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=fface8385abbf94b4593a0ed53a0c70f&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=fface8385abbf94b4593a0ed53a0c70f&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=f0bbac6fa079f1e00b2c14c1d3c6ccf0&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=f0bbac6fa079f1e00b2c14c1d3c6ccf0&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=596dedf4498e258e4bdc9fd70df9a859&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=596dedf4498e258e4bdc9fd70df9a859&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=17c3433fecc21b57000debdf7ad5c930&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=17c3433fecc21b57000debdf7ad5c930&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+18:44:03	Warning: 	Found for https://ecografica.com.ar/carrito/?undo_item=f4a4da9aa7eadfd23c7bdb7cf57b3112&_wpnonce=503b389b4a
+18:44:03	Warning: 	File has moved from https://ecografica.com.ar/carrito/?undo_item=f4a4da9aa7eadfd23c7bdb7cf57b3112&_wpnonce=503b389b4a to http://ecografica.com.ar/producto/portabanner-3x2/?add-to-cart=1940
+
+HTTrack Website Copier/3.49-2 mirror complete in 27 minutes 42 seconds : 2119 links scanned, 1922 files written (337384465 bytes overall) [77454232 bytes received at 46603 bytes/sec], 318521499 bytes transferred using HTTP compression in 1467 files, ratio 17%, 16.3 requests per connection
+(13 errors, 364 warnings, 0 messages)

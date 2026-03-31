@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda — Ecográfica</title>
+<meta name="description" content="Tienda online de Ecográfica. Stickers, folletos, banners, back de prensa y más. Envíos a todo el país.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════ */
+/*  DESIGN TOKENS                                         */
+/* ═══════════════════════════════════════════════════════ */
+:root {
+  --bg: #0a0a0a;
+  --bg-card: #141414;
+  --bg-card-hover: #1a1a1a;
+  --bg-surface: #111111;
+  --gold: #D4AF37;
+  --gold-light: #e8cc6e;
+  --gold-dark: #b8941e;
+  --white: #f5f5f5;
+  --white-60: rgba(245,245,245,.6);
+  --white-30: rgba(245,245,245,.3);
+  --white-10: rgba(245,245,245,.1);
+  --green: #4caf50;
+  --green-dark: #388e3c;
+  --red: #ef5350;
+  --border: rgba(212,175,55,.15);
+  --border-strong: rgba(212,175,55,.3);
+  --shadow: 0 4px 24px rgba(0,0,0,.4);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,.6);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, sans-serif;
+  --transition: .25s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  RESET & BASE                                          */
+/* ═══════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; border: none; background: none; color: inherit; }
+img { max-width: 100%; display: block; }
+
+/* ═══════════════════════════════════════════════════════ */
+/*  SCROLLBAR                                             */
+/* ═══════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+/* ═══════════════════════════════════════════════════════ */
+/*  ANNOUNCEMENT BAR                                      */
+/* ═══════════════════════════════════════════════════════ */
+.announce-bar {
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+  color: #0a0a0a;
+  text-align: center;
+  padding: 8px 16px;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  NAVBAR                                                */
+/* ═══════════════════════════════════════════════════════ */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,10,.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.nav-brand {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.nav-brand span { color: var(--gold); }
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--white-60);
+  transition: color var(--transition);
+  position: relative;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--gold); }
+.nav-links a.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0; right: 0;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 1px;
+}
+.nav-cart-btn {
+  position: relative;
+  padding: 8px;
+  transition: color var(--transition);
+}
+.nav-cart-btn:hover { color: var(--gold); }
+.cart-badge {
+  position: absolute;
+  top: 2px; right: 0;
+  background: var(--gold);
+  color: #0a0a0a;
+  font-size: .6rem;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  opacity: 0;
+  transform: scale(0);
+  transition: all var(--transition);
+}
+.cart-badge.show { opacity: 1; transform: scale(1); }
+
+/* Mobile menu */
+.nav-hamburger { display: none; padding: 8px; }
+.nav-hamburger span { display: block; width: 22px; height: 2px; background: var(--white); margin: 5px 0; transition: all .2s; border-radius: 1px; }
+
+@media (max-width: 768px) {
+  .nav-hamburger { display: block; }
+  .nav-links {
+    position: fixed;
+    top: 64px;
+    left: 0; right: 0;
+    background: rgba(10,10,10,.98);
+    backdrop-filter: blur(20px);
+    flex-direction: column;
+    padding: 24px;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+    transform: translateY(-120%);
+    transition: transform .3s ease;
+  }
+  .nav-links.open { transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  HERO BANNER                                           */
+/* ═══════════════════════════════════════════════════════ */
+.shop-hero {
+  padding: clamp(48px, 8vw, 96px) clamp(16px, 4vw, 48px);
+  text-align: center;
+  background: linear-gradient(180deg, rgba(212,175,55,.06) 0%, transparent 60%);
+  border-bottom: 1px solid var(--border);
+}
+.shop-hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin-bottom: 12px;
+}
+.shop-hero h1 span { color: var(--gold); }
+.shop-hero p {
+  color: var(--white-60);
+  font-size: clamp(.9rem, 1.5vw, 1.05rem);
+  max-width: 540px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  CATEGORY FILTERS                                      */
+/* ═══════════════════════════════════════════════════════ */
+.filters-bar {
+  padding: 20px clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+.filters-bar::-webkit-scrollbar { height: 0; }
+.filter-btn {
+  padding: 8px 20px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border-strong);
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--white-60);
+  white-space: nowrap;
+  transition: all var(--transition);
+  background: transparent;
+}
+.filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+.filter-btn.active {
+  background: var(--gold);
+  color: #0a0a0a;
+  border-color: var(--gold);
+  font-weight: 600;
+}
+.filter-count {
+  margin-left: auto;
+  font-size: .8rem;
+  color: var(--white-30);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  PRODUCT GRID                                          */
+/* ═══════════════════════════════════════════════════════ */
+.products-section {
+  padding: 32px clamp(16px, 4vw, 48px) 64px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  PRODUCT CARD                                          */
+/* ═══════════════════════════════════════════════════════ */
+.product-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all var(--transition);
+  display: flex;
+  flex-direction: column;
+  animation: cardIn .4s ease both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.product-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+.product-img {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #1c1c1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.product-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s ease;
+}
+.product-card:hover .product-img img { transform: scale(1.05); }
+.product-img .img-placeholder {
+  font-size: 3rem;
+  opacity: .2;
+}
+.product-category-badge {
+  position: absolute;
+  top: 12px; left: 12px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  background: rgba(10,10,10,.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.product-info {
+  padding: 16px 18px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.product-name {
+  font-family: var(--font-serif);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--white);
+}
+.product-price {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.product-price.consultar {
+  font-size: .85rem;
+  color: var(--white-60);
+  font-weight: 500;
+}
+.product-actions {
+  padding: 0 18px 16px;
+  display: flex;
+  gap: 8px;
+}
+.btn-add-cart {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--gold);
+  color: #0a0a0a;
+  font-size: .8rem;
+  font-weight: 600;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-add-cart:hover { background: var(--gold-light); transform: scale(1.02); }
+.btn-add-cart:active { transform: scale(.98); }
+.btn-add-cart.added { background: var(--green); color: #fff; }
+.btn-consult {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--white-60);
+  transition: all var(--transition);
+}
+.btn-consult:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ═══════════════════════════════════════════════════════ */
+/*  CART SLIDE-OUT PANEL                                  */
+/* ═══════════════════════════════════════════════════════ */
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 200;
+  opacity: 0;
+  visibility: hidden;
+  transition: all .3s ease;
+  backdrop-filter: blur(4px);
+}
+.cart-overlay.open { opacity: 1; visibility: visible; }
+.cart-panel {
+  position: fixed;
+  top: 0; right: 0;
+  width: min(460px, 94vw);
+  height: 100vh;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  z-index: 201;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .35s cubic-bezier(.4,0,.2,1);
+  box-shadow: var(--shadow-lg);
+}
+.cart-panel.open { transform: translateX(0); }
+.cart-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.cart-header h2 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.cart-header h2 span { color: var(--gold); font-size: .85rem; font-weight: 500; margin-left: 8px; }
+.cart-close {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: all var(--transition);
+}
+.cart-close:hover { border-color: var(--gold); color: var(--gold); }
+.cart-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+.cart-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  animation: slideIn .2s ease;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateX(20px); } }
+.cart-item-img {
+  width: 64px; height: 64px;
+  border-radius: var(--radius-sm);
+  background: #1c1c1c;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  overflow: hidden;
+}
+.cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: .82rem; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+.cart-item-price { font-size: .85rem; color: var(--gold); font-weight: 600; }
+.cart-item-qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.qty-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .85rem;
+  transition: all var(--transition);
+}
+.qty-btn:hover { border-color: var(--gold); color: var(--gold); }
+.qty-val {
+  font-size: .85rem;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+}
+.cart-item-remove {
+  align-self: flex-start;
+  padding: 4px;
+  font-size: .85rem;
+  color: var(--white-30);
+  transition: color var(--transition);
+}
+.cart-item-remove:hover { color: var(--red); }
+.cart-empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--white-30);
+}
+.cart-empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: .3; }
+.cart-empty p { font-size: .9rem; }
+.cart-footer {
+  padding: 20px 24px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg-card);
+}
+.cart-subtotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.cart-subtotal-label { font-size: .85rem; color: var(--white-60); }
+.cart-subtotal-val {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.cart-note {
+  font-size: .72rem;
+  color: var(--white-30);
+  margin-bottom: 16px;
+}
+.btn-checkout {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--gold);
+  color: #0a0a0a;
+  font-size: .9rem;
+  font-weight: 700;
+  transition: all var(--transition);
+  margin-bottom: 8px;
+}
+.btn-checkout:hover { background: var(--gold-light); }
+.btn-checkout:disabled { opacity: .4; cursor: not-allowed; }
+.btn-wa-checkout {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid #25D366;
+  color: #25D366;
+  font-size: .82rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all var(--transition);
+}
+.btn-wa-checkout:hover { background: rgba(37,211,102,.1); }
+
+/* ═══════════════════════════════════════════════════════ */
+/*  TOAST NOTIFICATION                                    */
+/* ═══════════════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  color: var(--white);
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  font-size: .82rem;
+  font-weight: 500;
+  z-index: 300;
+  box-shadow: var(--shadow-lg);
+  transition: transform .3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════════════════════ */
+/*  WHATSAPP FLOAT BTN                                    */
+/* ═══════════════════════════════════════════════════════ */
+.wa-float {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25D366;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  z-index: 90;
+  box-shadow: 0 4px 16px rgba(37,211,102,.4);
+  transition: transform .2s;
+}
+.wa-float:hover { transform: scale(1.1); }
+
+/* ═══════════════════════════════════════════════════════ */
+/*  FOOTER                                                */
+/* ═══════════════════════════════════════════════════════ */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 48px clamp(16px, 4vw, 48px) 24px;
+  background: var(--bg-surface);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 32px;
+}
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; } }
+@media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+.footer-brand {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.footer-brand span { color: var(--gold); }
+.footer-desc { font-size: .82rem; color: var(--white-30); line-height: 1.6; }
+.footer-col h4 {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.footer-col a {
+  display: block;
+  font-size: .82rem;
+  color: var(--white-60);
+  padding: 4px 0;
+  transition: color var(--transition);
+}
+.footer-col a:hover { color: var(--gold); }
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  font-size: .72rem;
+  color: var(--white-30);
+}
+@media (max-width: 480px) { .footer-bottom { flex-direction: column; gap: 8px; text-align: center; } }
+
+/* ═══════════════════════════════════════════════════════ */
+/*  RESPONSIVE                                            */
+/* ═══════════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .product-info { padding: 10px 12px; }
+  .product-actions { padding: 0 12px 12px; }
+  .product-name { font-size: .82rem; }
+  .product-price { font-size: 1rem; }
+  .btn-add-cart, .btn-consult { font-size: .72rem; padding: 8px 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announce-bar">📦 Hacemos envíos a todo el país · Solicitá tu presupuesto</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand">Eco<span>gráfica</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Inicio</a>
+    <a href="tienda.html" class="active">Tienda</a>
+    <a href="index.html#productos">Productos</a>
+    <a href="index.html#como-funciona">Cómo funciona</a>
+    <a href="index.html#contacto">Contacto</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="nav-cart-btn" onclick="toggleCart()" aria-label="Carrito">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="m1 1 4 0 2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="nav-hamburger" id="menuToggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="shop-hero">
+  <h1>Nuestra <span>Tienda</span></h1>
+  <p>Todo lo que necesitás para tu marca. Stickers, folletos, banners, back de prensa y mucho más con calidad profesional.</p>
+</section>
+
+<!-- CATEGORY FILTERS -->
+<div class="filters-bar" id="filtersBar">
+  <button class="filter-btn active" onclick="filterProducts('todos', this)">Todos</button>
+  <button class="filter-btn" onclick="filterProducts('Gráfica Digital', this)">📄 Gráfica Digital</button>
+  <button class="filter-btn" onclick="filterProducts('Publicidad', this)">🏗️ Publicidad</button>
+  <button class="filter-btn" onclick="filterProducts('Equipos e insumos', this)">🖨️ Equipos e Insumos</button>
+  <button class="filter-btn" onclick="filterProducts('Maquinas', this)">⚙️ Máquinas</button>
+  <span class="filter-count" id="filterCount">74 productos</span>
+</div>
+
+<!-- PRODUCTS GRID -->
+<section class="products-section">
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+<!-- CART PANEL -->
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h2>🛒 Carrito <span id="cartCountLabel"></span></h2>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">🛒</div>
+      <p>Tu carrito está vacío</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-subtotal">
+      <span class="cart-subtotal-label">Subtotal</span>
+      <span class="cart-subtotal-val" id="cartTotal">$0</span>
+    </div>
+    <div class="cart-note">Envío calculado al finalizar la compra</div>
+    <button class="btn-checkout" id="btnCheckout" onclick="checkout()">Finalizar compra →</button>
+    <a href="https://api.whatsapp.com/send?phone=5491121918502" target="_blank" class="btn-wa-checkout" id="btnWA">
+      💬 Consultar por WhatsApp
+    </a>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Producto agregado al carrito</div>
+
+<!-- WA FLOAT -->
+<a href="https://api.whatsapp.com/send?phone=5491121918502" target="_blank" class="wa-float" aria-label="WhatsApp">💬</a>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Eco<span>gráfica</span></div>
+      <p class="footer-desc">Tu partner de impresión. Calidad profesional para tu marca, desde tarjetas hasta back de prensa.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Tienda</h4>
+      <a href="#" onclick="filterProducts('Gráfica Digital');return false;">Gráfica Digital</a>
+      <a href="#" onclick="filterProducts('Publicidad');return false;">Publicidad</a>
+      <a href="#" onclick="filterProducts('Equipos e insumos');return false;">Equipos e Insumos</a>
+      <a href="#" onclick="filterProducts('Maquinas');return false;">Máquinas</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contacto</h4>
+      <a href="mailto:ecografica.net@gmail.com">ecografica.net@gmail.com</a>
+      <a href="https://api.whatsapp.com/send?phone=5491121918502" target="_blank">11 2191 8502</a>
+      <a href="https://www.instagram.com/ecografica.print/" target="_blank">@ecografica.print</a>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <a>📍 Av. Carlos Calvo 1192, CABA</a>
+      <a>🕐 Lun a Vie — 9 a 17 hs</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Ecográfica. Todos los derechos reservados.</span>
+    <a href="https://ghdesarrollo.com" target="_blank">GH Desarrollo</a>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════ */
+/*  PRODUCT DATABASE                                      */
+/* ═══════════════════════════════════════════════════════ */
+const PRODUCTS = [
+  // ─── PUBLICIDAD ───
+  {id:1, name:"Back de Prensa 1,50×2", price:50400, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:2, name:"Back de Prensa 2×2", price:77000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:3, name:"Back de Prensa 3×2", price:91000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:4, name:"Back de Prensa 4×2", price:123200, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:5, name:"Back de Prensa 2×2 (con portabanner)", price:160000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:6, name:"Back de Prensa 3×2 (con portabanner)", price:175000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:7, name:"2 Banner 300×200 Back De Prensa + 4 Soportes", price:310000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:8, name:"Banner 200×200 Back De Prensa + 3 Soportes", price:140000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:9, name:"Banner 300×200 Back De Prensa + 4 Soportes", price:168000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:10, name:"3 Banners Impresos + Portabanners 90×190 Doble Tensor", price:149400, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:11, name:"Banner Impreso Con Soporte Roll-Up", price:75000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/banner-roll-up.png"},
+  {id:12, name:"Banner Doble Tensor 0,90×1,90m", price:60000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/banner-roll-up.png"},
+  {id:13, name:"Banner Impreso + Portabanner 90×190 Doble Tensor", price:51700, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/banner-roll-up.png"},
+  {id:14, name:"Banner Roll-Up 0.80×2m", price:75000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/banner-roll-up.png"},
+  {id:15, name:"Fly Banner 60 x 1.70", price:33000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/fly-banner.jpg"},
+  {id:16, name:"Fly Banner 90 x 2.50", price:36000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/fly-banner.jpg"},
+  {id:17, name:"Fly Banner 90 x 3.30", price:39000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/fly-banner.jpg"},
+  {id:18, name:"Portabanner 2×2", price:60000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:19, name:"Portabanner 3×2", price:70000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:20, name:"Portabanner Apaisado 190 x 90", price:25200, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:21, name:"Portabanner Apaisado 280 x 90", price:50400, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:22, name:"Portabanner Apaisado 370 x 90", price:75600, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:23, name:"Portabanner Doble Faz (pie en H)", price:69000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+  {id:24, name:"Portabanner Exterior (Base Arena 8kg) 90×1.90", price:69000, category:"Publicidad", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/back-de-prensa.jpg"},
+
+  // ─── GRÁFICA DIGITAL ───
+  {id:30, name:"500 Stickers Personalizados 4cm", price:13630, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+  {id:31, name:"Stickers 4×4 cm x200 u", price:9000, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+  {id:32, name:"Stickers 4×4 x1000 u", price:35000, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+  {id:33, name:"Stickers 4×4 x3500 u", price:0, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+  {id:34, name:"5.000 Folletos Ilustración 115gr (10 días)", price:95000, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/folletos.png"},
+  {id:35, name:"Folletos Ilustración 115gr – 2000 u", price:65000, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/folletos.png"},
+  {id:36, name:"Folletos Ilustración 115gr – 5000 u", price:97500, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/folletos.png"},
+  {id:37, name:"Etiquetas para Envases x200 u", price:0, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+  {id:38, name:"Etiquetas para Envases x500 u", price:0, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+  {id:39, name:"Etiquetas para Envases x1000 u", price:0, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+  {id:40, name:"Etiquetas para Envases x3500 u", price:0, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+  {id:41, name:"Etiquetas para Envases x5000 u", price:0, category:"Gráfica Digital", img:"https://ecografica.com.ar/wp-content/uploads/2024/11/stickers.png"},
+
+  // ─── EQUIPOS E INSUMOS ───
+  {id:50, name:"4 INCH FUSER", price:1200000, category:"Equipos e insumos", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/fuser.jpg"},
+  {id:51, name:"6 INCH FUSER", price:1200000, category:"Equipos e insumos", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/fuser.jpg"},
+  {id:52, name:"8.5 INCH FUSER", price:700000, category:"Equipos e insumos", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/fuser.jpg"},
+  {id:53, name:"DRUM Black 28K Color Fish Bitek", price:230000, category:"Equipos e insumos", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/drum.jpg"},
+  {id:54, name:"DRUM Cyan 28K Color Fish Bitek", price:275000, category:"Equipos e insumos", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/drum.jpg"},
+  {id:55, name:"DRUM Magenta 28K Color Fish Bitek", price:274000, category:"Equipos e insumos", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/drum.jpg"},
+  {id:56, name:"DRUM Yellow 28K Color Fish Bitek", price:274000, category:"Equipos e insumos", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/drum.jpg"},
+
+  // ─── MÁQUINAS ───
+  {id:60, name:"Any-002 AQ", price:0, category:"Maquinas", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/maquina.jpg"},
+  {id:61, name:"Anypress Side4-1", price:0, category:"Maquinas", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/maquina.jpg"},
+  {id:62, name:"Bizpress 13R", price:0, category:"Maquinas", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/maquina.jpg"},
+  {id:63, name:"DigitalRotary RPC9155", price:0, category:"Maquinas", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/maquina.jpg"},
+  {id:64, name:"OKI Pro C1050/1040", price:0, category:"Maquinas", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/maquina.jpg"},
+  {id:65, name:"Starcut", price:0, category:"Maquinas", img:"https://ecografica.com.ar/wp-content/uploads/2025/02/maquina.jpg"},
+];
+
+/* ═══════════════════════════════════════════════════════ */
+/*  STATE                                                 */
+/* ═══════════════════════════════════════════════════════ */
+let cart = JSON.parse(localStorage.getItem('eco_cart') || '[]');
+let currentFilter = 'todos';
+
+/* ═══════════════════════════════════════════════════════ */
+/*  FORMAT HELPERS                                        */
+/* ═══════════════════════════════════════════════════════ */
+function fmtPrice(n) {
+  return '$' + n.toLocaleString('es-AR');
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  RENDER PRODUCTS                                       */
+/* ═══════════════════════════════════════════════════════ */
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  const filtered = currentFilter === 'todos' ? PRODUCTS : PRODUCTS.filter(p => p.category === currentFilter);
+  document.getElementById('filterCount').textContent = filtered.length + ' producto' + (filtered.length !== 1 ? 's' : '');
+
+  grid.innerHTML = filtered.map((p, i) => `
+    <div class="product-card" style="animation-delay:${i * 30}ms" id="card-${p.id}">
+      <div class="product-img">
+        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=img-placeholder>🖨️</div>'">
+        <span class="product-category-badge">${p.category}</span>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        ${p.price > 0
+          ? `<div class="product-price">${fmtPrice(p.price)}</div>`
+          : `<div class="product-price consultar">Consultar precio</div>`
+        }
+      </div>
+      <div class="product-actions">
+        ${p.price > 0
+          ? `<button class="btn-add-cart" id="btn-${p.id}" onclick="addToCart(${p.id})">🛒 Agregar</button>`
+          : `<a href="https://api.whatsapp.com/send?phone=5491121918502&text=${encodeURIComponent('Hola! Me interesa: ' + p.name)}" target="_blank" class="btn-consult">💬 Consultar</a>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else document.querySelector(`.filter-btn`).classList.add('active');
+  renderProducts();
+  window.scrollTo({ top: document.querySelector('.products-section').offsetTop - 80, behavior: 'smooth' });
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  CART LOGIC                                            */
+/* ═══════════════════════════════════════════════════════ */
+function saveCart() {
+  localStorage.setItem('eco_cart', JSON.stringify(cart));
+  updateCartUI();
+}
+
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ id, name: p.name, price: p.price, img: p.img, qty: 1 });
+  saveCart();
+  showToast(`✅ ${p.name} agregado`);
+  // Button feedback
+  const btn = document.getElementById('btn-' + id);
+  if (btn) {
+    btn.classList.add('added');
+    btn.innerHTML = '✓ Agregado';
+    setTimeout(() => { btn.classList.remove('added'); btn.innerHTML = '🛒 Agregar'; }, 1200);
+  }
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  saveCart();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) return removeFromCart(id);
+  saveCart();
+}
+
+function updateCartUI() {
+  const badge = document.getElementById('cartBadge');
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  badge.textContent = total;
+  badge.classList.toggle('show', total > 0);
+  document.getElementById('cartCountLabel').textContent = total > 0 ? `(${total})` : '';
+
+  const itemsEl = document.getElementById('cartItems');
+  const emptyEl = document.getElementById('cartEmpty');
+  const footerEl = document.getElementById('cartFooter');
+
+  if (cart.length === 0) {
+    emptyEl.style.display = '';
+    footerEl.style.display = 'none';
+    itemsEl.innerHTML = '';
+    itemsEl.appendChild(emptyEl);
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+  footerEl.style.display = '';
+  const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  document.getElementById('cartTotal').textContent = fmtPrice(subtotal);
+
+  // Update WA link
+  let waMsg = '¡Hola! Quiero hacer este pedido:%0A';
+  cart.forEach(c => { waMsg += `• ${c.name} x${c.qty} — ${fmtPrice(c.price * c.qty)}%0A`; });
+  waMsg += `%0ATotal: ${fmtPrice(subtotal)}`;
+  document.getElementById('btnWA').href = `https://api.whatsapp.com/send?phone=5491121918502&text=${waMsg}`;
+
+  itemsEl.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <div class="cart-item-img">
+        <img src="${c.img}" alt="${c.name}" onerror="this.style.display='none';this.parentElement.innerHTML='🖨️'">
+      </div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-price">${fmtPrice(c.price * c.qty)}</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty(${c.id},-1)">−</button>
+          <span class="qty-val">${c.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${c.id},1)">+</button>
+        </div>
+      </div>
+      <button class="cart-item-remove" onclick="removeFromCart(${c.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function toggleCart() {
+  document.getElementById('cartOverlay').classList.toggle('open');
+  document.getElementById('cartPanel').classList.toggle('open');
+  document.body.style.overflow = document.getElementById('cartPanel').classList.contains('open') ? 'hidden' : '';
+}
+
+function checkout() {
+  // Redirect to WhatsApp with order
+  document.getElementById('btnWA').click();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/*  INIT                                                  */
+/* ═══════════════════════════════════════════════════════ */
+renderProducts();
+updateCartUI();
+</script>
+</body>
+</html>
