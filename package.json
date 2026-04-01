@@ -1,20 +1,36 @@
 {
-  "name": "grafica-pro",
+  "name": "jen-ecografica-spa",
+  "private": true,
   "version": "1.0.0",
-  "description": "Gráfica Pro — Sistema de gestión integral",
-  "main": "server.js",
+  "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "express": "^4.21.0",
-    "express-session": "^1.18.0",
-    "pg": "^8.13.0",
+    "@tailwindcss/postcss": "^4.2.2",
+    "bcryptjs": "^3.0.3",
+    "clsx": "^2.1.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "framer-motion": "^11.5.4",
+    "lucide-react": "^0.439.0",
+    "pg": "^8.20.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.1",
+    "tailwind-merge": "^2.5.2",
     "xlsx": "^0.18.5"
   },
-  "engines": {
-    "node": ">=18.0.0"
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.27",
+    "postcss": "^8.5.8",
+    "tailwindcss": "^4.2.2",
+    "vite": "^5.4.1"
   }
 }

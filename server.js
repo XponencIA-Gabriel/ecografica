@@ -1,19 +1,32 @@
 // ═══════════════════════════════════════════════════════
 //  GRÁFICA PRO — Backend Node.js + Express + PostgreSQL
 // ═══════════════════════════════════════════════════════
-const express = require('express');
-const session = require('express-session');
-const bcrypt = require('bcryptjs');
-const { Pool } = require('pg');
-const path = require('path');
-const crypto = require('crypto');
+import express from 'express';
+import session from 'express-session';
+import bcrypt from 'bcryptjs';
+import pg from 'pg';
+const { Pool } = pg;
+import path from 'path';
+import crypto from 'crypto';
+import { fileURLToPath } from 'url';
+import * as XLSX from 'xlsx';
+import fs from 'fs';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 // ── Middleware ──
 app.use(express.json());
-app.use(express.static(path.join(__dirname), { index: 'index.html' }));
+// Serve Vite compiled assets from /dist
+app.use(express.static(path.join(__dirname, 'dist')));
+// Serve ERP at /caja
+app.get('/caja', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'caja', 'index.html'));
+});
 app.use(session({
   secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
   resave: false,
@@ -141,6 +154,25 @@ async function initDB() {
       tipo TEXT, descripcion TEXT, detalle TEXT,
       usuario TEXT, fecha TIMESTAMP DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS categorias_producto (
+      id SERIAL PRIMARY KEY,
+      nombre TEXT UNIQUE NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS productos (
+      id SERIAL PRIMARY KEY,
+      categoria_id INTEGER REFERENCES categorias_producto(id),
+      nombre TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS items_catalogo (
+      id SERIAL PRIMARY KEY,
+      producto_id INTEGER REFERENCES productos(id),
+      material TEXT,
+      formato TEXT,
+      precio REAL DEFAULT 0,
+      unidad TEXT,
+      estrellas TEXT,
+      created_at TIMESTAMP DEFAULT NOW()
+    );
   `);
 
   // Create default admin if no users exist
@@ -172,6 +204,60 @@ async function initDB() {
   if (parseInt(bizCount.c) === 0) {
     await run('INSERT INTO negocio (id, nombre, cuit, direccion, tel, email, pie_recibo) VALUES (1,$1,$2,$3,$4,$5,$6)',
       ['Gráfica Pro', '', '', '', '', 'Gracias por su compra']);
+  }
+
+  // ── Auto-seed catálogo desde Excel si la tabla productos está vacía ──
+  const prodCount = await queryOne('SELECT COUNT(*) as c FROM productos');
+  if (parseInt(prodCount.c) === 0) {
+    const xlsPath = path.join(__dirname, 'catalogo ecografica.xlsx');
+    if (fs.existsSync(xlsPath)) {
+      console.log('📦 Catálogo vacío — importando desde Excel automáticamente...');
+      try {
+        const workbook = XLSX.readFile(xlsPath);
+        const sheet = workbook.Sheets['Lista de Precios'];
+        if (sheet) {
+          const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+          let currentCategoryId = null;
+          let inserted = 0;
+
+          for (const row of data) {
+            const colA = row[0] ? row[0].toString().trim() : '';
+            
+            // Categoría (líneas con 📌)
+            if (colA.includes('📌')) {
+              const catName = colA.replace('📌', '').trim();
+              const catRes = await run(
+                'INSERT INTO categorias_producto (nombre) VALUES ($1) ON CONFLICT (nombre) DO UPDATE SET nombre=EXCLUDED.nombre RETURNING id',
+                [catName]
+              );
+              currentCategoryId = catRes.rows[0].id;
+              continue;
+            }
+
+            // Producto válido: nombre en colA, precio numérico en colB
+            if (colA && row[1] && !isNaN(parseFloat(row[1])) && currentCategoryId) {
+              const name = colA;
+              const price = parseFloat(row[1]);
+              const isPack = name.toLowerCase().includes('pack') || name.toLowerCase().includes('kit') || name.toLowerCase().includes('promo');
+              const formatStr = isPack ? 'Pack' : 'Individual';
+
+              const prodRes = await run(
+                'INSERT INTO productos (categoria_id, nombre) VALUES ($1, $2) RETURNING id',
+                [currentCategoryId, name]
+              );
+              await run(
+                'INSERT INTO items_catalogo (producto_id, formato, precio) VALUES ($1, $2, $3)',
+                [prodRes.rows[0].id, formatStr, price]
+              );
+              inserted++;
+            }
+          }
+          console.log(`✅ Catálogo importado: ${inserted} productos insertados en la DB`);
+        }
+      } catch (xlsErr) {
+        console.error('⚠️ Error importando catálogo Excel:', xlsErr.message);
+      }
+    }
   }
 }
 
@@ -222,6 +308,7 @@ app.all('/api', async (req, res) => {
     personal_del: handlePersonalDel, adelanto_add: handleAdelantoAdd,
     stock_get: handleStockGet, stock_save: handleStockSave, stock_ajustar: handleStockAjustar,
     opciones_get: handleOpcionesGet, opciones_save: handleOpcionesSave,
+    catalogo_get: handleCatalogoGet,
     negocio_get: handleNegocioGet, negocio_save: handleNegocioSave,
     usuarios_get: handleUsuariosGet, usuario_save: handleUsuarioSave, usuario_del: handleUsuarioDel,
     cierre_preview: handleCierrePreview, cierre_guardar: handleCierreGuardar,
@@ -564,6 +651,24 @@ async function handleUsuarioDel(req, res) {
   res.json({ ok: true });
 }
 
+// ═══ CATALOGO DB ═══
+async function handleCatalogoGet(req, res) {
+  try {
+    const dbRows = await query(`
+      SELECT p.id::text, p.nombre as name, i.precio as price, c.nombre as category, i.formato as format, 
+      (CASE WHEN i.formato = 'Pack' THEN true ELSE false END) as "isPack"
+      FROM productos p
+      JOIN categorias_producto c ON p.categoria_id = c.id
+      LEFT JOIN items_catalogo i ON i.producto_id = p.id
+      ORDER BY c.nombre, p.nombre
+    `);
+    res.json(dbRows || []);
+  } catch (error) {
+    console.error('Error obteniendo catálogo de la DB:', error);
+    res.status(500).json({ error: 'Error interno de catálogo' });
+  }
+}
+
 // ═══ CIERRES ═══
 async function handleCierrePreview(req, res) {
   const fecha = req.body.fecha || today();
@@ -626,9 +731,9 @@ async function handleActividadGet(req, res) {
   res.json(await query(q, params));
 }
 
-// ── Catch-all: serve index.html ──
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+// ── Catch-all: serve SPA index.html ──
+app.get('/{*path}', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
 // ── Start ──
