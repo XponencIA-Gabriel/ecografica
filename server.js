@@ -189,11 +189,22 @@ async function initDB() {
     );
   `);
 
-  // Extend clientes if columns don't exist
+  // ── MIGRACIONES (Asegurar que las columnas existan si la tabla ya estaba creada) ──
   try {
+    console.log('🛠️ Corriendo migraciones de esquema...');
+    await run('ALTER TABLE categorias_producto ADD COLUMN IF NOT EXISTS slug TEXT');
+    await run('ALTER TABLE categorias_producto ADD COLUMN IF NOT EXISTS tipo TEXT DEFAULT \'simple\'');
+    await run('ALTER TABLE productos ADD COLUMN IF NOT EXISTS precio_usd REAL DEFAULT 0');
+    await run('ALTER TABLE productos ADD COLUMN IF NOT EXISTS tiempo_entrega TEXT');
+    await run('ALTER TABLE productos ADD COLUMN IF NOT EXISTS demanda INTEGER DEFAULT 5');
+    await run('ALTER TABLE productos ADD COLUMN IF NOT EXISTS especificaciones TEXT');
+    await run('ALTER TABLE productos ADD COLUMN IF NOT EXISTS activo INTEGER DEFAULT 1');
     await run('ALTER TABLE clientes ADD COLUMN IF NOT EXISTS nombre_empresa TEXT');
     await run('ALTER TABLE clientes ADD COLUMN IF NOT EXISTS telefono_whatsapp TEXT');
-  } catch (e) { /* ignore */ }
+    console.log('✅ Migraciones completadas.');
+  } catch (err) {
+    console.warn('⚠️ Error en migraciones (algunas columnas pueden ya existir):', err.message);
+  }
 
   // Create default admin if no users exist
   const count = await queryOne('SELECT COUNT(*) as c FROM usuarios');
@@ -228,6 +239,7 @@ async function initDB() {
 
   // ── Auto-seed v2 desde seed_v2.json si la tabla productos está vacía ──
   const prodCount = await queryOne('SELECT COUNT(*) as c FROM productos');
+  console.log(`📊 Productos en DB: ${prodCount.c}`);
   if (parseInt(prodCount.c) === 0) {
     const seedPath = path.join(__dirname, 'seed_v2.json');
     if (fs.existsSync(seedPath)) {
@@ -243,20 +255,25 @@ async function initDB() {
 
         // 2. Categorías
         for (const cat of seedData.categorias) {
-          await run('INSERT INTO categorias_producto (id, nombre, slug, tipo) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING', 
+          await run('INSERT INTO categorias_producto (id, nombre, slug, tipo) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO UPDATE SET nombre=EXCLUDED.nombre, slug=EXCLUDED.slug, tipo=EXCLUDED.tipo', 
             [cat.id, cat.nombre, cat.slug, cat.tipo]);
         }
 
         // 3. Productos
+        let pCount = 0;
         for (const prod of seedData.productos) {
           await run(`INSERT INTO productos (categoria_id, nombre, precio_usd, tiempo_entrega, demanda, especificaciones, activo) 
                     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
             [prod.categoria_id, prod.nombre, prod.precio_usd, prod.tiempo_entrega, prod.demanda, prod.especificaciones, prod.activo]);
+          pCount++;
         }
-        console.log(`✅ Base de datos v2 poblada: ${seedData.categorias.length} categorías, ${seedData.productos.length} productos.`);
+        console.log(`✅ Base de datos v2 poblada: ${seedData.categorias.length} categorías, ${pCount} productos.`);
       } catch (err) {
         console.error('❌ Error sembrando seed_v2.json:', err.message);
+        console.error(err.stack);
       }
+    } else {
+      console.warn('⚠️ seed_v2.json NO encontrado en path:', seedPath);
     }
   }
 
@@ -296,6 +313,32 @@ async function nextOPNumero() {
 }
 function today() { return new Date().toISOString().split('T')[0]; }
 function nowTime() { return new Date().toTimeString().slice(0, 5); }
+
+// ── Diagnostic Endpoint ──
+app.get('/api/status', async (req, res) => {
+  try {
+    const pCount = await queryOne('SELECT COUNT(*) as c FROM productos');
+    const cCount = await queryOne('SELECT COUNT(*) as c FROM categorias_producto');
+    const uCount = await queryOne('SELECT COUNT(*) as c FROM usuarios');
+    const config = await queryOne('SELECT * FROM configuracion WHERE id = 1');
+    const seedExists = fs.existsSync(path.join(__dirname, 'seed_v2.json'));
+    
+    res.json({
+      ok: true,
+      tables: {
+        productos: parseInt(pCount.c),
+        categorias: parseInt(cCount.c),
+        usuarios: parseInt(uCount.c)
+      },
+      config,
+      seedFile: seedExists,
+      dirname: __dirname,
+      nodeVersion: process.version
+    });
+  } catch (err) {
+    res.json({ ok: false, error: err.message });
+  }
+});
 
 // ── Dolar Sync Endpoint (fuerza actualización) ──
 app.get('/api/sync_dolar', async (req, res) => {
@@ -727,6 +770,8 @@ async function handleCatalogoGet(req, res) {
       const basePriceArs = p.precio_usd * blue * (1 + margin);
       // Redondear a lo más cercano de $10 para prolijidad
       const roundedPrice = Math.round(basePriceArs / 10) * 10;
+      
+      const isPack = p.name.toLowerCase().includes('pack') || p.name.toLowerCase().includes('kit') || p.name.toLowerCase().includes('promo');
 
       return {
         id: p.id,
@@ -736,6 +781,8 @@ async function handleCatalogoGet(req, res) {
         specs: p.specs,
         tiempo_entrega: p.tiempo_entrega,
         demanda: p.demanda,
+        format: isPack ? 'Pack' : 'Individual',
+        isPack: isPack,
         price_usd: p.precio_usd // para transparencia
       };
     });
