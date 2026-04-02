@@ -104,4 +104,4 @@ El proyecto está diseñado para desplegarse en **Render** (Web Service + Manage
 
 ---
 
-*Desarrollado para Ecográfica — Modernizando la industria gráfica.*
+*Desarrollado para Ecográfica*

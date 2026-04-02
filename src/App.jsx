@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { parseCatalog } from './utils/catalogParser'
 import Shop from './pages/Shop'
 import Budget from './pages/Budget'
+import { CheckoutPage, PaymentResultPage } from './pages/Checkout'
 
 // ─── NAVBAR ────────────────────────────────────────────────────────────────────
 const Navbar = ({ cartCount, onOpenCart }) => (
@@ -423,13 +424,30 @@ const Home = () => (
   </>
 )
 
+// ─── FORMAT ARS ──────────────────────────────────────────────────────────────
+const fmtARS = (n) =>
+  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n)
+
 // ─── CART PANEL ────────────────────────────────────────────────────────────────
 const CartPanel = ({ cart, isOpen, onClose, onRemove, onUpdateQty }) => {
-  const total = cart.reduce((s, i) => s + i.price * i.quantity, 0)
+  const total = cart.reduce((s, i) => s + (i.price ?? 0) * i.quantity, 0)
+  const hasUnpricedItems = cart.some(i => !i.price || i.price === 0)
+
   const checkout = () => {
-    const msg = `Hola! Quisiera realizar un pedido:\n${cart.map(i => `- ${i.name} (x${i.quantity})`).join('\n')}\n\nTotal estimado: $${total.toLocaleString('es-AR')}`
+    const lines = cart.map(i => {
+      const specs = i.specs
+        ? `\n    • Cant: ${i.specs.cantidad} ${i.specs.unidad} | Material: ${i.specs.material} | Terminación: ${i.specs.terminacion}`
+        : ''
+      const precio = i.price ? ` — ${fmtARS(i.price)}` : ' — A cotizar'
+      return `- ${i.displayName ?? i.name}${precio}${specs}`
+    })
+    const totalLine = hasUnpricedItems
+      ? `\n⚠️ Algunos productos requieren cotización adicional.`
+      : `\nTotal estimado: ${fmtARS(total)}`
+    const msg = `Hola! Quiero hacer un pedido:\n\n${lines.join('\n')}${totalLine}`
     window.open(`https://wa.me/541121918502?text=${encodeURIComponent(msg)}`, '_blank')
   }
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -441,15 +459,15 @@ const CartPanel = ({ cart, isOpen, onClose, onRemove, onUpdateQty }) => {
             transition={{ type: 'spring', damping: 28, stiffness: 220 }}
           >
             <div className="flex items-center justify-between p-6 border-b border-black/5">
-              <h2 className="font-serif text-2xl font-bold">Tu pedido</h2>
+              <h2 className="font-serif text-2xl font-bold">Mi presupuesto</h2>
               <button onClick={onClose} className="p-2 hover:opacity-60 transition-opacity"><X size={20} /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-6">
               {cart.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center">
                   <ShoppingCart size={48} className="text-black/20 mb-4" />
-                  <p className="font-semibold text-[#18181B] mb-1">Tu carrito está vacío</p>
-                  <p className="text-[#6B6B6B] text-sm mb-8">Explorá el catálogo y agregá productos</p>
+                  <p className="font-semibold text-[#18181B] mb-1">Tu presupuesto está vacío</p>
+                  <p className="text-[#6B6B6B] text-sm mb-8">Explorá el catálogo, elegí el material y la cantidad</p>
                   <Link to="/productos" onClick={onClose} className="bg-[#18181B] text-white px-6 py-3 rounded-full text-sm font-medium">
                     Ver catálogo
                   </Link>
@@ -457,32 +475,55 @@ const CartPanel = ({ cart, isOpen, onClose, onRemove, onUpdateQty }) => {
               ) : (
                 <div className="space-y-4">
                   {cart.map((item, idx) => (
-                    <motion.div 
+                    <motion.div
                       layout
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ duration: 0.2, delay: idx * 0.05 }}
-                      key={item.id} 
-                      className="flex gap-4 p-4 bg-[#FAFAFA] rounded-xl"
+                      key={item.id}
+                      className="p-4 bg-[#FAFAFA] rounded-xl"
                     >
-                      <div className="w-16 h-16 bg-[#ECEAE3] rounded-lg flex items-center justify-center shrink-0">
-                        <Box size={20} className="text-[#6B6B6B]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex justify-between items-start gap-2">
-                          <p className="text-sm font-medium text-[#18181B] leading-tight">{item.name}</p>
-                          <button onClick={() => onRemove(item.id)} className="shrink-0 text-black/30 hover:text-black/60"><X size={14} /></button>
-                        </div>
-                        <p className="text-xs text-[#6B6B6B] mt-1 uppercase tracking-wide">{item.category}</p>
-                        <div className="flex items-center justify-between mt-3">
-                          <div className="flex items-center gap-3 text-sm">
-                            <button onClick={() => onUpdateQty(item.id, -1)} className="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-gray-50">−</button>
-                            <span className="font-medium">{item.quantity}</span>
-                            <button onClick={() => onUpdateQty(item.id, 1)} className="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-gray-50">+</button>
+                      <div className="flex gap-3">
+                        {item.image ? (
+                          <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-[#ECEAE3]">
+                            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                           </div>
-                          <span className="text-sm font-bold">${(item.price * item.quantity).toLocaleString('es-AR')}</span>
+                        ) : (
+                          <div className="w-14 h-14 bg-[#ECEAE3] rounded-lg flex items-center justify-center shrink-0">
+                            <Box size={18} className="text-[#6B6B6B]" />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex justify-between items-start gap-2">
+                            <p className="text-sm font-semibold text-[#18181B] leading-tight">{item.displayName ?? item.name}</p>
+                            <button onClick={() => onRemove(item.id)} className="shrink-0 text-black/30 hover:text-black/60"><X size={13} /></button>
+                          </div>
+                          {/* Specs del ítem */}
+                          {item.specs && (
+                            <div className="mt-1.5 space-y-0.5">
+                              <p className="text-[10px] text-[#6B6B6B]">
+                                <span className="font-semibold">Cant:</span> {item.specs.cantidad?.toLocaleString('es-AR')} {item.specs.unidad}
+                                {item.specs.material && item.specs.material !== 'Estándar' && (
+                                  <> · <span className="font-semibold">Mat:</span> {item.specs.material}</>
+                                )}
+                              </p>
+                              {item.specs.terminacion && item.specs.terminacion !== 'Sin terminación' && (
+                                <p className="text-[10px] text-[#6B6B6B]"><span className="font-semibold">Terminación:</span> {item.specs.terminacion}</p>
+                              )}
+                            </div>
+                          )}
                         </div>
+                      </div>
+                      <div className="flex items-center justify-between mt-3 pt-2 border-t border-black/5">
+                        <div className="flex items-center gap-2 text-sm">
+                          <button onClick={() => onUpdateQty(item.id, -1)} className="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-gray-100 text-[#18181B]">−</button>
+                          <span className="font-medium text-[#18181B] w-4 text-center">{item.quantity}</span>
+                          <button onClick={() => onUpdateQty(item.id, 1)} className="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-gray-100 text-[#18181B]">+</button>
+                        </div>
+                        <span className="text-sm font-bold font-sans text-[#18181B]">
+                          {item.price ? fmtARS(item.price * item.quantity) : <span className="text-[#6B6B6B] font-normal">A cotizar</span>}
+                        </span>
                       </div>
                     </motion.div>
                   ))}
@@ -491,14 +532,22 @@ const CartPanel = ({ cart, isOpen, onClose, onRemove, onUpdateQty }) => {
             </div>
             {cart.length > 0 && (
               <div className="p-6 border-t border-black/5">
-                <div className="flex justify-between items-center mb-4">
+                <div className="flex justify-between items-center mb-1">
                   <span className="text-[#6B6B6B] text-sm">Subtotal estimado</span>
-                  <span className="font-bold text-xl">${total.toLocaleString('es-AR')}</span>
+                  <span className="font-bold text-xl font-sans">{fmtARS(total)}</span>
                 </div>
-                <button onClick={checkout} className="w-full bg-[#18181B] text-white py-3.5 rounded-full text-sm font-medium hover:opacity-80 transition-opacity flex items-center justify-center gap-2">
-                  Continuar por WhatsApp <ArrowRight size={16} />
+                {hasUnpricedItems && (
+                  <p className="text-[10px] text-[#C2913A] mb-4">⚠️ Algunos ítems requieren confirmación de precio.</p>
+                )}
+                {!hasUnpricedItems && <div className="mb-4" />}
+                <Link to="/checkout" onClick={onClose}
+                  className="w-full bg-[#18181B] text-white py-3.5 rounded-full text-sm font-semibold hover:opacity-80 transition-opacity flex items-center justify-center gap-2 mb-3">
+                  Pagar con Mercado Pago <ArrowRight size={16} />
+                </Link>
+                <button onClick={checkout} className="w-full border border-[#18181B]/15 text-[#18181B] py-3 rounded-full text-sm font-medium hover:bg-black/5 transition-colors flex items-center justify-center gap-2">
+                  Enviar por WhatsApp
                 </button>
-                <p className="text-center text-[10px] text-[#6B6B6B] mt-3">El precio final se confirma al coordinar el pedido.</p>
+                <p className="text-center text-[10px] text-[#6B6B6B] mt-3">Precios orientativos. Se confirman al recibir tu pedido.</p>
               </div>
             )}
           </motion.div>
@@ -552,6 +601,7 @@ export default function App() {
 
   const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id))
   const updateQty = (id, delta) => setCart(prev => prev.map(i => i.id === id ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i))
+  const clearCart = () => setCart([])
   const cartCount = cart.reduce((s, i) => s + i.quantity, 0)
 
   return (
@@ -563,6 +613,10 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/productos" element={<><Shop products={products} onAddToCart={addToCart} /><Footer /></>} />
           <Route path="/presupuesto" element={<><Budget /><Footer /></>} />
+          <Route path="/checkout" element={<><CheckoutPage cart={cart} onClearCart={() => setCart([])} /><Footer /></>} />
+          <Route path="/pago/success" element={<><PaymentResultPage type="success" /><Footer /></>} />
+          <Route path="/pago/failure" element={<><PaymentResultPage type="failure" /><Footer /></>} />
+          <Route path="/pago/pending" element={<><PaymentResultPage type="pending" /><Footer /></>} />
         </Routes>
         <CartPanel
           cart={cart}

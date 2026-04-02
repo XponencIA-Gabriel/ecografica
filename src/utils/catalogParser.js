@@ -1,70 +1,34 @@
-import * as XLSX from 'xlsx';
+import { buildUnifiedCatalog } from '../data/legacyProducts';
 
-// Fetch from PostgreSQL backend instead of parsing Excel locally
+// Usa el catálogo unificado (legacy WP + Excel) directamente.
+// Intenta enriquecer con precios del backend si está disponible.
 export async function parseCatalog() {
   try {
-    // 1. Fetch JSON Image Map
-    let imageMap = [];
-    try {
-      const mapRes = await fetch('/product_assets_map.json');
-      if (mapRes.ok) imageMap = await mapRes.json();
-    } catch (e) {
-      console.warn('Could not load image map', e);
-    }
+    const unified = buildUnifiedCatalog();
 
-    // 2. Intentar buscar Catálogo desde Backend DB
-    let apiProducts = [];
+    // Intentar obtener cotización dólar blue del backend para actualizar precios
     try {
-      const response = await fetch('/api?action=catalogo_get');
-      if (response.ok) {
-         apiProducts = await response.json();
-      } else {
-         throw new Error('Fallback');
+      const res = await fetch('/api?action=config_get', { signal: AbortSignal.timeout(3000) });
+      if (res.ok) {
+        const config = await res.json();
+        const blue = config.valor_dolar_blue || 1405;
+        const margen = 1 + (config.porcentaje_ganancia || 15) / 100;
+        // Solo actualizar productos que NO tienen precio propio (los del catálogo Excel)
+        return unified.map(p => {
+          if (p.source === 'catalog' && p.precio_usd && p.precio_usd > 1) {
+            const ars = Math.round((p.precio_usd * blue * margen) / 10) * 10;
+            return { ...p, price: ars };
+          }
+          return p;
+        });
       }
-    } catch (e) {
-      // 3. Fallback: Parsear Excel localmente si PostgreSQL / Backend está caído
-      console.warn("Backend caído o sin DB. Cargando catálogo desde Excel local...");
-      const xlsRes = await fetch('/catalogo ecografica.xlsx');
-      const arrayBuffer = await xlsRes.arrayBuffer();
-      const workbook = XLSX.read(arrayBuffer);
-      const sheet = workbook.Sheets['Lista de Precios'];
-      const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-      
-      let currentCategory = 'General';
-      data.forEach((row) => {
-        const colA = row[0] ? row[0].toString().trim() : '';
-        if (colA.includes('📌')) { currentCategory = colA.replace('📌', '').trim(); return; }
-        if (colA && row[1] && !isNaN(parseFloat(row[1]))) {
-          const name = colA; 
-          const price = parseFloat(row[1]);
-          const isPack = name.toLowerCase().includes('pack') || name.toLowerCase().includes('kit') || name.toLowerCase().includes('promo');
-          apiProducts.push({
-            id: Math.random().toString(36).substr(2, 9),
-            name, price, category: currentCategory, 
-            format: isPack ? 'Pack' : 'Individual', isPack
-          });
-        }
-      });
+    } catch (_) {
+      // Backend no disponible — usar catálogo local tal cual
     }
 
-    // 4. Mapear imágenes para Frontend
-    const products = apiProducts.map(apiProd => {
-      const name = apiProd.name;
-      const matchedAsset = imageMap.find(asset => 
-        asset.name.toLowerCase().includes(name.toLowerCase()) || 
-        name.toLowerCase().includes(asset.name.toLowerCase())
-      );
-      return {
-        ...apiProd,
-        image: matchedAsset ? matchedAsset.imagePath : null 
-      };
-    });
-
-    return products;
+    return unified;
   } catch (error) {
-    console.error('Error procesando catálogo:', error);
+    console.error('Error cargando catálogo:', error);
     return [];
   }
 }
-
-
