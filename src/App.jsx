@@ -6,6 +6,7 @@ import { parseCatalog } from './utils/catalogParser'
 import Shop from './pages/Shop'
 import Budget from './pages/Budget'
 import { CheckoutPage, PaymentResultPage } from './pages/Checkout'
+import TestPayment from './pages/TestPayment'
 
 // ─── NAVBAR ────────────────────────────────────────────────────────────────────
 const Navbar = ({ cartCount, onOpenCart }) => {
@@ -674,6 +675,7 @@ export default function App() {
           <Route path="/pago/success" element={<><PaymentResultPage type="success" /><Footer /></>} />
           <Route path="/pago/failure" element={<><PaymentResultPage type="failure" /><Footer /></>} />
           <Route path="/pago/pending" element={<><PaymentResultPage type="pending" /><Footer /></>} />
+          <Route path="/test-pago" element={<><TestPayment /><Footer /></>} />
         </Routes>
         <CartPanel
           cart={cart}
