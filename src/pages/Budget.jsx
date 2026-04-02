@@ -20,18 +20,18 @@ const SelectWithCustom = ({ label, value, customValue, onChange, onChangeCustom,
   const isCustom = value && value.startsWith("Otr");
   return (
     <div>
-      <label className="block text-xs font-semibold text-white mb-1.5 uppercase tracking-wider">
-        {label} {optional && <span className="text-[#a1a1aa] font-normal normal-case text-xs">(Opcional)</span>}
+      <label className="block text-xs font-semibold text-[#18181B] mb-1.5 uppercase tracking-wider">
+        {label} {optional && <span className="text-[#6B6B6B] font-normal normal-case text-xs">(Opcional)</span>}
       </label>
       <div className="relative z-10">
         <select
-          className={`w-full px-4 py-3 bg-[#09090b] ${isCustom ? 'rounded-t-xl border-b-[0.5px] border-b-white/5' : 'rounded-xl'} border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm appearance-none cursor-pointer pr-9`}
+          className={`w-full px-4 py-3 bg-[#FCFBF8] ${isCustom ? 'rounded-t-xl border-b-[0.5px] border-b-white/5' : 'rounded-xl'} border border-black/8 outline-none focus:border-[#39a935] transition-all text-sm appearance-none cursor-pointer pr-9`}
           value={value}
           onChange={e => onChange(e.target.value)}
         >
           {options.map(o => <option key={o} value={o}>{o}</option>)}
         </select>
-        <ChevronDown size={15} className={`absolute right-3 ${isCustom ? 'top-[22px]' : 'top-1/2'} -translate-y-1/2 text-[#a1a1aa] pointer-events-none`} />
+        <ChevronDown size={15} className={`absolute right-3 ${isCustom ? 'top-[22px]' : 'top-1/2'} -translate-y-1/2 text-[#6B6B6B] pointer-events-none`} />
       </div>
       {isCustom && (
         <motion.div
@@ -42,7 +42,7 @@ const SelectWithCustom = ({ label, value, customValue, onChange, onChangeCustom,
           <input
             type="text"
             placeholder={customPlaceholder || "Especificar acá..."}
-            className="w-full px-4 py-3 pt-4 bg-[#18181b] rounded-b-xl border border-t-0 border-[#39a935]/50 outline-none focus:border-[#39a935] transition-all text-sm"
+            className="w-full px-4 py-3 pt-4 bg-white rounded-b-xl border border-t-0 border-[#39a935]/50 outline-none focus:border-[#39a935] transition-all text-sm"
             value={customValue}
             onChange={e => onChangeCustom(e.target.value)}
             autoFocus
@@ -104,12 +104,12 @@ export default function Budget() {
   };
 
   return (
-    <div className="pt-32 pb-20 bg-[#09090b] min-h-screen">
+    <div className="pt-32 pb-20 bg-[#FCFBF8] min-h-screen">
       <div className="max-w-4xl mx-auto px-6">
         <div className="text-center mb-12">
           <p className="text-[#39a935] text-xs font-semibold tracking-widest uppercase mb-4">Presupuesto personalizado</p>
-          <h1 className="text-4xl md:text-5xl font-sans font-bold text-white mb-4">Presupuestá tu pedido</h1>
-          <p className="text-[#a1a1aa] text-base max-w-lg mx-auto">
+          <h1 className="text-4xl md:text-5xl font-sans font-bold text-[#18181B] mb-4">Presupuestá tu pedido</h1>
+          <p className="text-[#6B6B6B] text-base max-w-lg mx-auto">
             Completá el formulario y te cotizamos al instante por WhatsApp. Cuanto más detalle des, más precisa será la cotización.
           </p>
         </div>
@@ -120,13 +120,13 @@ export default function Budget() {
               key="success"
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="bg-[#18181b] p-12 rounded-3xl border border-white/5 shadow-xl text-center max-w-lg mx-auto"
+              className="bg-white p-12 rounded-3xl border border-black/5 shadow-xl text-center max-w-lg mx-auto"
             >
               <div className="w-20 h-20 bg-[#39a935] text-white rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg shadow-[#39a935]/20">
                 <CheckCircle size={40} />
               </div>
-              <h2 className="text-3xl font-sans font-bold text-white mb-4">¡Solicitud enviada!</h2>
-              <p className="text-[#a1a1aa] mb-8 leading-relaxed">
+              <h2 className="text-3xl font-sans font-bold text-[#18181B] mb-4">¡Solicitud enviada!</h2>
+              <p className="text-[#6B6B6B] mb-8 leading-relaxed">
                 Te abrimos WhatsApp con todos los detalles del pedido. Si tenés archivos de diseño, podés enviárnoslos ahí.
               </p>
               <button
@@ -145,37 +145,37 @@ export default function Budget() {
               className="space-y-6"
             >
               {/* Datos de contacto */}
-              <div className="bg-[#18181b] p-8 rounded-3xl border border-white/5 shadow-sm">
-                <h2 className="font-bold text-white mb-6 flex items-center gap-3">
-                  <div className="w-8 h-8 bg-white/10 text-white rounded-full flex items-center justify-center text-sm font-bold">1</div>
+              <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm">
+                <h2 className="font-bold text-[#18181B] mb-6 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-black/10 text-[#18181B] rounded-full flex items-center justify-center text-sm font-bold">1</div>
                   Tus datos de contacto
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="md:col-span-1">
-                    <label className="block text-xs font-semibold text-white mb-1.5 uppercase tracking-wider">Nombre *</label>
+                    <label className="block text-xs font-semibold text-[#18181B] mb-1.5 uppercase tracking-wider">Nombre *</label>
                     <input type="text" required placeholder="Tu nombre completo"
-                      className="w-full px-4 py-3 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm"
+                      className="w-full px-4 py-3 bg-[#FCFBF8] rounded-xl border border-black/8 outline-none focus:border-[#39a935] transition-all text-sm"
                       value={formData.name} onChange={e => set("name")(e.target.value)} />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-white mb-1.5 uppercase tracking-wider">WhatsApp *</label>
+                    <label className="block text-xs font-semibold text-[#18181B] mb-1.5 uppercase tracking-wider">WhatsApp *</label>
                     <input type="tel" required placeholder="11 1234-5678"
-                      className="w-full px-4 py-3 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm"
+                      className="w-full px-4 py-3 bg-[#FCFBF8] rounded-xl border border-black/8 outline-none focus:border-[#39a935] transition-all text-sm"
                       value={formData.phone} onChange={e => set("phone")(e.target.value)} />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-white mb-1.5 uppercase tracking-wider">Email <span className="text-[#a1a1aa] font-normal normal-case text-xs">(Opcional)</span></label>
+                    <label className="block text-xs font-semibold text-[#18181B] mb-1.5 uppercase tracking-wider">Email <span className="text-[#6B6B6B] font-normal normal-case text-xs">(Opcional)</span></label>
                     <input type="email" placeholder="tu@email.com"
-                      className="w-full px-4 py-3 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm"
+                      className="w-full px-4 py-3 bg-[#FCFBF8] rounded-xl border border-black/8 outline-none focus:border-[#39a935] transition-all text-sm"
                       value={formData.email} onChange={e => set("email")(e.target.value)} />
                   </div>
                 </div>
               </div>
 
               {/* Detalles del pedido */}
-              <div className="bg-[#18181b] p-8 rounded-3xl border border-white/5 shadow-sm">
-                <h2 className="font-bold text-white mb-6 flex items-center gap-3">
-                  <div className="w-8 h-8 bg-white/10 text-white rounded-full flex items-center justify-center text-sm font-bold">2</div>
+              <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm">
+                <h2 className="font-bold text-[#18181B] mb-6 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-black/10 text-[#18181B] rounded-full flex items-center justify-center text-sm font-bold">2</div>
                   Detalles del pedido
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -193,15 +193,15 @@ export default function Budget() {
               </div>
 
               {/* Descripción libre */}
-              <div className="bg-[#18181b] p-8 rounded-3xl border border-white/5 shadow-sm">
-                <h2 className="font-bold text-white mb-4 flex items-center gap-3">
-                  <div className="w-8 h-8 bg-white/10 text-white rounded-full flex items-center justify-center text-sm font-bold">3</div>
-                  Descripción adicional <span className="text-[#a1a1aa] font-normal text-sm">(Opcional)</span>
+              <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm">
+                <h2 className="font-bold text-[#18181B] mb-4 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-black/10 text-[#18181B] rounded-full flex items-center justify-center text-sm font-bold">3</div>
+                  Descripción adicional <span className="text-[#6B6B6B] font-normal text-sm">(Opcional)</span>
                 </h2>
                 <textarea
                   rows="4"
                   placeholder="Añadí comentarios adicionales, links a archivos de Drive o lo que consideres importante para cotizar tu pedido o terminar de explicar las variables que seleccionaste en 'Otro'."
-                  className="w-full px-5 py-4 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm resize-none"
+                  className="w-full px-5 py-4 bg-[#FCFBF8] rounded-xl border border-black/8 outline-none focus:border-[#39a935] transition-all text-sm resize-none"
                   value={formData.message}
                   onChange={e => set("message")(e.target.value)}
                 />
@@ -214,7 +214,7 @@ export default function Budget() {
               >
                 Enviar y cotizar por WhatsApp <Send size={18} />
               </button>
-              <p className="text-center text-xs text-[#a1a1aa]">Te respondemos en menos de 2 horas en horario comercial.</p>
+              <p className="text-center text-xs text-[#6B6B6B]">Te respondemos en menos de 2 horas en horario comercial.</p>
             </motion.form>
           )}
         </AnimatePresence>
