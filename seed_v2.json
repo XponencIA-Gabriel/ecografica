@@ -1,0 +1,661 @@
+{
+  "config": {
+    "valor_dolar_blue": 1405,
+    "porcentaje_ganancia": 15
+  },
+  "categorias": [
+    {
+      "id": 1,
+      "nombre": "IMPRESIÓN DIGITAL / OFFSET",
+      "slug": "impresion-digital---offset",
+      "tipo": "simple"
+    },
+    {
+      "id": 2,
+      "nombre": "GRAN FORMATO",
+      "slug": "gran-formato",
+      "tipo": "simple"
+    },
+    {
+      "id": 3,
+      "nombre": "STICKERS & ETIQUETAS",
+      "slug": "stickers---etiquetas",
+      "tipo": "simple"
+    },
+    {
+      "id": 4,
+      "nombre": "CARTELERÍA",
+      "slug": "carteleria",
+      "tipo": "simple"
+    },
+    {
+      "id": 5,
+      "nombre": "TEXTIL & MERCHANDISING",
+      "slug": "textil---merchandising",
+      "tipo": "simple"
+    }
+  ],
+  "productos": [
+    {
+      "categoria_id": 1,
+      "nombre": "Tarjetas de presentación",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Mate / Brillante / Soft Touch",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Tarjetas de presentación",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Mate / Brillante / Soft Touch",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Flyers A5",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 5,
+      "especificaciones": "90 gr / 150 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Flyers A4",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 5,
+      "especificaciones": "90 gr / 150 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Folleto díptico A4",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "150 gr interior / 300 gr tapa",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Folleto tríptico A4",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "150 gr interior / 300 gr tapa",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Afiches A2",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 4,
+      "especificaciones": "150 gr / 200 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Postales",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 3,
+      "especificaciones": "300 gr mate o brillante",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Menús gastronómicos",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Plastificado / Vinílico",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Calendarios de pared",
+      "precio_usd": 1,
+      "tiempo_entrega": "7 días hábiles",
+      "demanda": 3,
+      "especificaciones": "13 hojas A3",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Diplomas y certificados",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Papel especial 200 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Credenciales / Carnets",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 3,
+      "especificaciones": "PVC / Papel laminado",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Volantes B/N",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "75 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 1,
+      "nombre": "Carpetas corporativas",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "300 gr con bolsillo",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Banner con portabanners",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Lona 440 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Banner para colgar",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Lona 440 gr / Tela",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Lona frontlight",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Lona 440 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Lona backlight",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Lona translúcida 380 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Lona blockout",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Sin translucidez 440 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Vinilo impreso",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Vinilo autoadhesivo",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Vinilo microperforado",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Para vidrieras",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Tela canvas",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Para decoración e imagen",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Ecocuero impreso",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Para decoración / muebles",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Mural vinílico",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Vinilo texturado / liso",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Roll Up",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Lona con estructura aluminio",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Backdrop / Fondo de escenario",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Tela o lona con estructura",
+      "activo": 1
+    },
+    {
+      "categoria_id": 2,
+      "nombre": "Photocall",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Forex / Lona con soporte",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Stickers por metro cuadrado",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Vinilo autoadhesivo",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Planchas de stickers",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Brillante / Mate / Kraft",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Stickers troquelados",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 5,
+      "especificaciones": "A medida personalizada",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Stickers holográficos",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Efecto holográfico plateado/dorado",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Stickers transparentes",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Fondo transparente",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Etiquetas para productos",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Adhesivo permanente / removible",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Calcos para autos",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Vinilo de alta duración",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Cierra bolsas / Etiq. frasco",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Papel adhesivo personalizado",
+      "activo": 1
+    },
+    {
+      "categoria_id": 3,
+      "nombre": "Sellos personalizados",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Goma / Fotopolímero",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Carteles corrugado plástico (obra)",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "60x90 / 70x100 cm",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Carteles PVC espumado",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "3mm / 5mm espesor",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Carteles para inmobiliarias",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Corrugado / PVC con soporte",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Señalética interior",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 4,
+      "especificaciones": "PVC / Acrílico / Aluminio",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Señalética de seguridad",
+      "precio_usd": 1,
+      "tiempo_entrega": "2 días hábiles",
+      "demanda": 4,
+      "especificaciones": "PVC rígido con laminado",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Cartel saliente",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Doble cara / Aluminio compuesto",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Letras corpóreas",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "PVC / Acrílico / Aluminio",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Frentes de local (Forex)",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Forex 5mm / ACM",
+      "activo": 1
+    },
+    {
+      "categoria_id": 4,
+      "nombre": "Carteles luminosos LED",
+      "precio_usd": 1,
+      "tiempo_entrega": "7 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Caja de luz con lámina impresa",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Remeras estampadas (DTF)",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Algodón / Poliéster",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Remeras estampadas (Serigrafia)",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Algodón 180 gr",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Buzos y camperas",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Varios colores disponibles",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Gorras personalizadas",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Varios colores",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Bolsas de tela",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Totebag / Ecológica",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Tazas sublimadas",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Cerámica 11oz",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Mousepads",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Goma base / varios tamaños",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Delantales personalizados",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Para gastronomía",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Pines / Botones",
+      "precio_usd": 1,
+      "tiempo_entrega": "3 días hábiles",
+      "demanda": 3,
+      "especificaciones": "25mm / 38mm / 58mm",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Cajas personalizadas",
+      "precio_usd": 1,
+      "tiempo_entrega": "7 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Cartón microcorrugado",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Tags para productos",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 4,
+      "especificaciones": "200/300 gr con troquelado",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Kits de bienvenida",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Carpeta + stickers + tarjeta",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Sobres personalizados",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Papel 90 gr / Kraft",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Bolsas para comercios",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Papel / Plástico / Ecológica",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Displays de cartón",
+      "precio_usd": 1,
+      "tiempo_entrega": "7 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Cartón microcorrugado",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Papel tissue / papel de seda",
+      "precio_usd": 1,
+      "tiempo_entrega": "4 días hábiles",
+      "demanda": 3,
+      "especificaciones": "Estampado para packaging",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Identidad visual completa",
+      "precio_usd": 1,
+      "tiempo_entrega": "10 días hábiles",
+      "demanda": 5,
+      "especificaciones": "Logo + Paleta + Tipografía + Manual",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Rediseño de logo",
+      "precio_usd": 1,
+      "tiempo_entrega": "7 días hábiles",
+      "demanda": 5,
+      "especificaciones": "3 propuestas + revisiones",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Diseño de pieza suelta",
+      "precio_usd": 1,
+      "tiempo_entrega": "1 día hábil",
+      "demanda": 5,
+      "especificaciones": "Flyer / Banner / Post",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Pack redes sociales (mensual)",
+      "precio_usd": 1,
+      "tiempo_entrega": "Entrega mensual",
+      "demanda": 5,
+      "especificaciones": "15 piezas adaptadas",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Diseño de packaging",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Caja / Etiqueta / Bolsa",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Diseño de catálogo",
+      "precio_usd": 1,
+      "tiempo_entrega": "7 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Hasta 8 páginas",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Diseño de presentación",
+      "precio_usd": 1,
+      "tiempo_entrega": "5 días hábiles",
+      "demanda": 4,
+      "especificaciones": "Hasta 20 slides",
+      "activo": 1
+    },
+    {
+      "categoria_id": 5,
+      "nombre": "Retoque / corrección diseño",
+      "precio_usd": 1,
+      "tiempo_entrega": "1 día hábil",
+      "demanda": 4,
+      "especificaciones": "Archivos existentes",
+      "activo": 1
+    }
+  ]
+}

@@ -156,24 +156,44 @@ async function initDB() {
     );
     CREATE TABLE IF NOT EXISTS categorias_producto (
       id SERIAL PRIMARY KEY,
-      nombre TEXT UNIQUE NOT NULL
+      nombre TEXT UNIQUE NOT NULL,
+      slug TEXT, tipo TEXT DEFAULT 'simple'
     );
     CREATE TABLE IF NOT EXISTS productos (
       id SERIAL PRIMARY KEY,
       categoria_id INTEGER REFERENCES categorias_producto(id),
-      nombre TEXT NOT NULL
+      nombre TEXT NOT NULL,
+      precio_usd REAL DEFAULT 0,
+      tiempo_entrega TEXT,
+      demanda INTEGER DEFAULT 5,
+      especificaciones TEXT,
+      activo INTEGER DEFAULT 1,
+      created_at TIMESTAMP DEFAULT NOW()
     );
-    CREATE TABLE IF NOT EXISTS items_catalogo (
+    CREATE TABLE IF NOT EXISTS configuracion (
+      id INTEGER PRIMARY KEY DEFAULT 1,
+      valor_dolar_blue REAL DEFAULT 1000,
+      porcentaje_ganancia REAL DEFAULT 15,
+      updated_at TIMESTAMP DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS ordenes_pedido (
       id SERIAL PRIMARY KEY,
+      cliente_id INTEGER REFERENCES clientes(id),
       producto_id INTEGER REFERENCES productos(id),
-      material TEXT,
-      formato TEXT,
-      precio REAL DEFAULT 0,
-      unidad TEXT,
-      estrellas TEXT,
+      cantidad INTEGER DEFAULT 1,
+      variables_elegidas JSONB,
+      precio_final_ars REAL,
+      estado TEXT DEFAULT 'Pendiente',
+      op_id INTEGER,
       created_at TIMESTAMP DEFAULT NOW()
     );
   `);
+
+  // Extend clientes if columns don't exist
+  try {
+    await run('ALTER TABLE clientes ADD COLUMN IF NOT EXISTS nombre_empresa TEXT');
+    await run('ALTER TABLE clientes ADD COLUMN IF NOT EXISTS telefono_whatsapp TEXT');
+  } catch (e) { /* ignore */ }
 
   // Create default admin if no users exist
   const count = await queryOne('SELECT COUNT(*) as c FROM usuarios');
@@ -206,85 +226,56 @@ async function initDB() {
       ['Gráfica Pro', '', '', '', '', 'Gracias por su compra']);
   }
 
-  // ── Auto-seed catálogo desde Excel si la tabla productos está vacía ──
+  // ── Auto-seed v2 desde seed_v2.json si la tabla productos está vacía ──
   const prodCount = await queryOne('SELECT COUNT(*) as c FROM productos');
-  console.log(`[seed] Productos en DB: ${prodCount.c}`);
   if (parseInt(prodCount.c) === 0) {
-    const xlsPath = path.join(__dirname, 'catalogo ecografica.xlsx');
-    console.log(`[seed] Buscando Excel en: ${xlsPath}`);
-    if (fs.existsSync(xlsPath)) {
-      console.log('📦 Catálogo vacío — importando desde Excel automáticamente...');
+    const seedPath = path.join(__dirname, 'seed_v2.json');
+    if (fs.existsSync(seedPath)) {
+      console.log('📦 Base de datos vacía — sembrando desde seed_v2.json...');
       try {
-        const fileData = fs.readFileSync(xlsPath);
-        const workbook = XLSX.read(fileData, { type: 'buffer' });
-        console.log(`[seed] Hojas encontradas: ${workbook.SheetNames.join(', ')}`);
-        // Buscar hoja tolerando variaciones de nombre
-        const sheetName = workbook.SheetNames.find(n =>
-          n.toLowerCase().includes('precio') || n.toLowerCase().includes('lista')
-        ) || workbook.SheetNames[0];
-        const sheet = workbook.Sheets[sheetName];
-        console.log(`[seed] Usando hoja: "${sheetName}"`);
-        if (sheet) {
-          const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-          console.log(`[seed] Total filas leídas: ${data.length}`);
-          let currentCategoryId = null;
-          let currentCategoryName = '';
-          let inserted = 0;
-          let categories = 0;
-
-          for (const row of data) {
-            const colA = row[0] ? row[0].toString().trim() : '';
-            if (!colA) continue;
-
-            // Detectar categoría: líneas con 📌 (codepoint U+1F4CC) o que empiecen con emoji de pin
-            const isCategory = colA.includes('\u{1F4CC}') || colA.includes('📌');
-            if (isCategory) {
-              const catName = colA.replace(/📌/gu, '').replace(/\u{1F4CC}/gu, '').trim();
-              console.log(`[seed] Categoría detectada: "${catName}"`);
-              const catRes = await run(
-                'INSERT INTO categorias_producto (nombre) VALUES ($1) ON CONFLICT (nombre) DO UPDATE SET nombre=EXCLUDED.nombre RETURNING id',
-                [catName]
-              );
-              currentCategoryId = catRes.rows[0].id;
-              currentCategoryName = catName;
-              categories++;
-              continue;
-            }
-
-            // Producto válido: nombre en colA, precio numérico en colB
-            if (colA && row[1] != null && !isNaN(parseFloat(row[1])) && currentCategoryId) {
-              const name = colA;
-              const price = parseFloat(row[1]);
-              const isPack = name.toLowerCase().includes('pack') || name.toLowerCase().includes('kit') || name.toLowerCase().includes('promo');
-              const formatStr = isPack ? 'Pack' : 'Individual';
-
-              const prodRes = await run(
-                'INSERT INTO productos (categoria_id, nombre) VALUES ($1, $2) RETURNING id',
-                [currentCategoryId, name]
-              );
-              await run(
-                'INSERT INTO items_catalogo (producto_id, formato, precio) VALUES ($1, $2, $3)',
-                [prodRes.rows[0].id, formatStr, price]
-              );
-              inserted++;
-            }
-          }
-          console.log(`✅ Catálogo importado: ${categories} categorías, ${inserted} productos insertados en la DB`);
-          if (inserted === 0) {
-            console.warn('[seed] ⚠️ Se leyó el Excel pero NO se insertó ningún producto. Revisá si las filas de categoría tienen el emoji 📌 y si las filas de producto tienen precio numérico en la columna B.');
-          }
-        } else {
-          console.error(`[seed] ❌ Hoja no encontrada. Hojas disponibles: ${workbook.SheetNames.join(', ')}`);
+        const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+        
+        // 1. Config
+        if (seedData.config) {
+          await run('INSERT INTO configuracion (id, valor_dolar_blue, porcentaje_ganancia) VALUES (1, $1, $2) ON CONFLICT (id) DO UPDATE SET valor_dolar_blue = $1, porcentaje_ganancia = $2', 
+            [seedData.config.valor_dolar_blue, seedData.config.porcentaje_ganancia]);
         }
-      } catch (xlsErr) {
-        console.error('❌ Error importando catálogo Excel:', xlsErr.message);
-        console.error(xlsErr.stack);
+
+        // 2. Categorías
+        for (const cat of seedData.categorias) {
+          await run('INSERT INTO categorias_producto (id, nombre, slug, tipo) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING', 
+            [cat.id, cat.nombre, cat.slug, cat.tipo]);
+        }
+
+        // 3. Productos
+        for (const prod of seedData.productos) {
+          await run(`INSERT INTO productos (categoria_id, nombre, precio_usd, tiempo_entrega, demanda, especificaciones, activo) 
+                    VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [prod.categoria_id, prod.nombre, prod.precio_usd, prod.tiempo_entrega, prod.demanda, prod.especificaciones, prod.activo]);
+        }
+        console.log(`✅ Base de datos v2 poblada: ${seedData.categorias.length} categorías, ${seedData.productos.length} productos.`);
+      } catch (err) {
+        console.error('❌ Error sembrando seed_v2.json:', err.message);
       }
-    } else {
-      console.warn(`[seed] ⚠️ Archivo Excel NO encontrado en: ${xlsPath}. Las tablas de productos quedarán vacías.`);
     }
-  } else {
-    console.log('[seed] Catálogo ya poblado, saltando importación.');
+  }
+
+  // Sincronización inicial del dólar al arrancar
+  await syncDolar();
+}
+
+async function syncDolar() {
+  try {
+    console.log('🔄 Sincronizando Dólar Blue (dolarapi.com)...');
+    const response = await fetch('https://dolarapi.com/v1/dolares/blue');
+    const data = await response.json();
+    const blue = data.venta;
+    await run('INSERT INTO configuracion (id, valor_dolar_blue, updated_at) VALUES (1, $1, NOW()) ON CONFLICT (id) DO UPDATE SET valor_dolar_blue = $1, updated_at = NOW()', [blue]);
+    console.log(`💵 Dólar Blue actualizado: $${blue}`);
+    return blue;
+  } catch (e) {
+    console.error('❌ Error sincronizando dólar:', e.message);
+    return null;
   }
 }
 
@@ -306,70 +297,35 @@ async function nextOPNumero() {
 function today() { return new Date().toISOString().split('T')[0]; }
 function nowTime() { return new Date().toTimeString().slice(0, 5); }
 
-// ── DEBUG SEED ENDPOINT (fuerza re-importación del catálogo) ──
+// ── Dolar Sync Endpoint (fuerza actualización) ──
+app.get('/api/sync_dolar', async (req, res) => {
+  const blue = await syncDolar();
+  if (blue) res.json({ ok: true, valor_dolar_blue: blue });
+  else res.status(500).json({ error: 'Error al sincronizar dólar' });
+});
+
+// ── DEBUG SEED ENDPOINT (fuerza re-importación desde JSON) ──
 app.get('/api/seed', async (req, res) => {
   try {
-    const xlsPath = path.join(__dirname, 'catalogo ecografica.xlsx');
-    const fileExists = fs.existsSync(xlsPath);
-    if (!fileExists) return res.json({ error: 'Excel no encontrado en: ' + xlsPath });
+    const seedPath = path.join(__dirname, 'seed_v2.json');
+    if (!fs.existsSync(seedPath)) return res.json({ error: 'seed_v2.json no encontrado' });
     
-    const fileData = fs.readFileSync(xlsPath);
-    const workbook = XLSX.read(fileData, { type: 'buffer' });
-    const sheetNames = workbook.SheetNames;
-
-    // Buscar hoja tolerando variaciones de nombre
-    const sheetName = sheetNames.find(n =>
-      n.toLowerCase().includes('precio') || n.toLowerCase().includes('lista')
-    ) || sheetNames[0];
-    const sheet = workbook.Sheets[sheetName];
-    if (!sheet) return res.json({ error: 'No se encontró hoja válida', sheets: sheetNames });
+    const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
     
-    const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-    let currentCategoryId = null;
-    let inserted = 0;
-    let categories = 0;
-    const preview = []; // primeras 10 filas para diagnóstico
-    
-    // Clear first to avoid duplicates in manual trigger
-    await run('DELETE FROM items_catalogo');
+    await run('DELETE FROM ordenes_pedido');
     await run('DELETE FROM productos');
     await run('DELETE FROM categorias_producto');
-
-    for (const row of data) {
-      const colA = row[0] ? row[0].toString().trim() : '';
-      if (!colA) continue;
-      if (preview.length < 10) preview.push({ colA, colB: row[1] });
-
-      const isCategory = colA.includes('\u{1F4CC}') || colA.includes('📌');
-      if (isCategory) {
-        const catName = colA.replace(/📌/gu, '').replace(/\u{1F4CC}/gu, '').trim();
-        const catRes = await run(
-          'INSERT INTO categorias_producto (nombre) VALUES ($1) ON CONFLICT (nombre) DO UPDATE SET nombre=EXCLUDED.nombre RETURNING id',
-          [catName]
-        );
-        currentCategoryId = catRes.rows[0].id;
-        categories++;
-        continue;
-      }
-
-      if (colA && row[1] != null && !isNaN(parseFloat(row[1])) && currentCategoryId) {
-        const name = colA; 
-        const price = parseFloat(row[1]);
-        const isPack = name.toLowerCase().includes('pack') || name.toLowerCase().includes('kit') || name.toLowerCase().includes('promo');
-        const formatStr = isPack ? 'Pack' : 'Individual';
-
-        const prodRes = await run(
-          'INSERT INTO productos (categoria_id, nombre) VALUES ($1, $2) RETURNING id',
-          [currentCategoryId, name]
-        );
-        await run(
-          'INSERT INTO items_catalogo (producto_id, formato, precio) VALUES ($1, $2, $3)',
-          [prodRes.rows[0].id, formatStr, price]
-        );
-        inserted++;
-      }
+    
+    // Sembrar de nuevo
+    for (const cat of seedData.categorias) {
+      await run('INSERT INTO categorias_producto (id, nombre, slug, tipo) VALUES ($1, $2, $3, $4)', [cat.id, cat.nombre, cat.slug, cat.tipo]);
     }
-    res.json({ ok: true, sheetUsed: sheetName, allSheets: sheetNames, totalRows: data.length, categories, inserted, preview });
+    for (const prod of seedData.productos) {
+      await run(`INSERT INTO productos (categoria_id, nombre, precio_usd, tiempo_entrega, demanda, especificaciones, activo) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [prod.categoria_id, prod.nombre, prod.precio_usd, prod.tiempo_entrega, prod.demanda, prod.especificaciones, prod.activo]);
+    }
+    
+    res.json({ ok: true, categorias: seedData.categorias.length, productos: seedData.productos.length });
   } catch (err) {
     res.json({ error: err.message, stack: err.stack });
   }
@@ -748,18 +704,43 @@ async function handleUsuarioDel(req, res) {
   res.json({ ok: true });
 }
 
-// ═══ CATALOGO DB ═══
+// ═══ CATALOGO DB v2 (Dinámico) ═══
 async function handleCatalogoGet(req, res) {
   try {
+    // 1. Obtener configuración (Dólar Blue y Margen)
+    const config = await queryOne('SELECT * FROM configuracion WHERE id = 1') || { valor_dolar_blue: 1000, porcentaje_ganancia: 15 };
+    const blue = config.valor_dolar_blue;
+    const margin = (config.porcentaje_ganancia / 100);
+
+    // 2. Obtener productos
     const dbRows = await query(`
-      SELECT p.id::text, p.nombre as name, i.precio as price, c.nombre as category, i.formato as format, 
-      (CASE WHEN i.formato = 'Pack' THEN true ELSE false END) as "isPack"
+      SELECT p.id::text, p.nombre as name, p.precio_usd, c.nombre as category, 
+             p.especificaciones as specs, p.tiempo_entrega, p.demanda
       FROM productos p
       JOIN categorias_producto c ON p.categoria_id = c.id
-      LEFT JOIN items_catalogo i ON i.producto_id = p.id
+      WHERE p.activo = 1
       ORDER BY c.nombre, p.nombre
     `);
-    res.json(dbRows || []);
+
+    // 3. Aplicar fórmula de precio: ARS = USD * BLUE * (1 + MARGIN)
+    const formatted = dbRows.map(p => {
+      const basePriceArs = p.precio_usd * blue * (1 + margin);
+      // Redondear a lo más cercano de $10 para prolijidad
+      const roundedPrice = Math.round(basePriceArs / 10) * 10;
+
+      return {
+        id: p.id,
+        name: p.name,
+        price: roundedPrice,
+        category: p.category,
+        specs: p.specs,
+        tiempo_entrega: p.tiempo_entrega,
+        demanda: p.demanda,
+        price_usd: p.precio_usd // para transparencia
+      };
+    });
+
+    res.json(formatted);
   } catch (error) {
     console.error('Error obteniendo catálogo de la DB:', error);
     res.status(500).json({ error: 'Error interno de catálogo' });
