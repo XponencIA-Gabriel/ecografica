@@ -11,7 +11,7 @@ const Navbar = ({ cartCount, onOpenCart }) => (
   <nav className="fixed top-0 w-full z-50 bg-[#FCFBF8]/90 backdrop-blur-md border-b border-black/5">
     <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
       <Link to="/" className="flex items-center">
-        <img src="/assets/logo-gold.svg" alt="Ecográfica Logo" className="h-[42px]" />
+        <img src="/assets/logo.svg?v=3" alt="Ecográfica Logo" className="h-[42px]" />
       </Link>
       <div className="hidden md:flex items-center gap-8 text-sm text-[#18181B]">
         <Link to="/productos" className="hover:opacity-60 transition-opacity">Productos</Link>
@@ -78,7 +78,7 @@ const Hero = () => (
       <FadeIn delay={0.3} className="relative">
         <div className="rounded-2xl overflow-hidden aspect-square md:aspect-[4/5] bg-[#E8E4DC] shadow-2xl shadow-black/5">
           <img
-            src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=1400&auto=format&fit=crop"
+            src="/img/hero.png?v=3"
             alt="Packaging premium personalizado"
             className="w-full h-full object-cover"
           />
@@ -401,7 +401,7 @@ const CTAFinal = () => (
 const Footer = () => (
   <footer className="bg-[#FCFBF8] border-t border-black/5 py-8 px-6">
     <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-      <span className="font-serif font-bold text-[#18181B]">Ecográfica</span>
+      <img src="/assets/logo.svg?v=3" alt="Ecográfica Logo" className="h-6" />
       <p className="text-[#6B6B6B] text-sm">© 2026 Ecográfica. Todos los derechos reservados.</p>
     </div>
   </footer>
