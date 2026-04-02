@@ -38,7 +38,7 @@ El sistema centraliza múltiples entradas en una sola Base de Datos PostgreSQL:
 | 1 | **🛒 E-Commerce SPA** | Experiencia premium con Brandglow aesthetic. | ✅ Operativo (v2) |
 | 2 | **📋 Sistema de Pedidos** | Generación de OPs automáticas y seguimiento. | ✅ Operativo (v2) |
 | 3 | **👥 CRM / Clientes** | Historial completo y perfiles de cliente/empresa. | ✅ Operativo (v2) |
-| 4 | **💬 WhatsApp IA** | Agente ChatGPT para cotizar e informar estados. | 🏗️ En Planeación |
+| 4 | **💬 WhatsApp Presupuestador** | Botón para pre-armar pedido por WhatsApp desde SPA. | ✅ Operativo |
 | 5 | **💰 Precios Dinámicos** | Sincronización Real-Time con Dolar Blue. | ✅ Operativo (v2) |
 | 6 | **💵 Gestión de Caja** | Control de ingresos, egresos y cierres de turno. | ✅ Operativo (v2) |
 | 7 | **📊 Dashboards** | Métricas de ventas, rentabilidad y tiempos. | 🏗️ En Desarrollo |
@@ -87,7 +87,7 @@ Cada pedido en el sistema transiciona por los siguientes estados definidos en el
 
 ## 🛠️ Stack Tecnológico
 
-- **Frontend**: Vite + React 18 (Estética premium Brandglow).
+- **Frontend**: Vite + React 18 (Estética premium Dark Mode con acentos verdes Ecográfica).
 - **Backend**: Node.js + Express (ESM).
 - **Base de Datos**: PostgreSQL (Relacional robusto).
 - **Pre-procesado**: Scripts en Node.js para limpieza de Excel (`scripts/`).
@@ -100,7 +100,8 @@ El proyecto está diseñado para desplegarse en **Render** (Web Service + Manage
 
 ### Pasos Iniciales:
 1.  **DB Inicial**: El sistema utiliza `seed_v2.json` (extraído del Excel original) para poblar las 5 tablas del catálogo automáticamente si el sistema detecta que está vacío.
-2.  **Despliegue**: Solo conecta tu repositorio a Render y las variables de entorno/DB se configurarán automáticamente.
+2.  **Despliegue Recomendado**: Servidor **VPS dedicado (Ubuntu + Nginx + PM2)**. Existe una guía extendida y automatizada: `vps_deployment_guide.md`
+3.  **Ambiente Dev**: Si usas un puerto local o web service como Render, simplemente instala dependencias y corre `npm run dev`.
 
 ---
 

@@ -421,6 +421,7 @@ app.all('/api', async (req, res) => {
     stock_get: handleStockGet, stock_save: handleStockSave, stock_ajustar: handleStockAjustar,
     opciones_get: handleOpcionesGet, opciones_save: handleOpcionesSave,
     catalogo_get: handleCatalogoGet,
+    catalogo_admin_get: handleCatalogoGet,
     negocio_get: handleNegocioGet, negocio_save: handleNegocioSave,
     usuarios_get: handleUsuariosGet, usuario_save: handleUsuarioSave, usuario_del: handleUsuarioDel,
     cierre_preview: handleCierrePreview, cierre_guardar: handleCierreGuardar,
@@ -763,40 +764,44 @@ async function handleUsuarioDel(req, res) {
   res.json({ ok: true });
 }
 
-// ═══ CATALOGO DB v2 (Dinámico) ═══
+// ═══ CATÁLOGO ═══
 async function handleCatalogoGet(req, res) {
   try {
-    // 1. Obtener configuración (Dólar Blue y Margen)
-    const config = await queryOne('SELECT * FROM configuracion WHERE id = 1') || { valor_dolar_blue: 1000, porcentaje_ganancia: 15 };
-    const blue = config.valor_dolar_blue;
-    const margin = (config.porcentaje_ganancia / 100);
+    const config = await queryOne('SELECT valor_dolar_blue, porcentaje_ganancia FROM configuracion WHERE id=1');
+    const blue = config ? Number(config.valor_dolar_blue) : 1000;
+    const margin = config ? Number(config.porcentaje_ganancia) / 100 : 0.3;
 
-    // 2. Obtener productos
-    const dbRows = await query(`
-      SELECT p.id::text, p.nombre as name, p.precio_usd, c.nombre as category, 
-             p.especificaciones as specs, p.tiempo_entrega, p.demanda
-      FROM productos p
-      JOIN categorias_producto c ON p.categoria_id = c.id
-      WHERE p.activo = 1
-      ORDER BY c.nombre, p.nombre
-    `);
+    let rows;
+    if (req.query.action === 'catalogo_admin_get') {
+      rows = await query(`
+        SELECT p.*, c.nombre as categoria_nombre 
+        FROM productos p 
+        LEFT JOIN categorias_producto c ON p.categoria_id = c.id
+        ORDER BY p.categoria_id, p.nombre
+      `);
+    } else {
+      rows = await query(`
+        SELECT p.*, c.nombre as categoria_nombre 
+        FROM productos p 
+        LEFT JOIN categorias_producto c ON p.categoria_id = c.id
+        WHERE p.activo = 1
+      `);
+    }
 
-    // 3. Aplicar fórmula de precio: ARS = USD * BLUE * (1 + MARGIN)
-    const formatted = dbRows.map(p => {
-      const basePriceArs = p.precio_usd * blue * (1 + margin);
-      // Redondear a lo más cercano de $10 para prolijidad
-      const roundedPrice = Math.round(basePriceArs / 10) * 10;
+    const formatted = rows.map(p => {
+      const pUsd = Number(p.precio_usd || 0);
+      const arsExact = pUsd * blue * (1 + margin);
+      const finalArs = Math.round(arsExact / 10) * 10;
       
-      const isPack = p.name.toLowerCase().includes('pack') || p.name.toLowerCase().includes('kit') || p.name.toLowerCase().includes('promo');
-
+      const isPack = p.nombre.toLowerCase().includes('pack');
+      
       return {
         id: p.id,
-        name: p.name,
-        price: roundedPrice,
-        category: p.category,
-        specs: p.specs,
-        tiempo_entrega: p.tiempo_entrega,
-        demanda: p.demanda,
+        name: p.nombre,
+        category: p.categoria_nombre || 'General',
+        price: finalArs,
+        specs: p.especificaciones,
+        leadTime: p.tiempo_entrega,
         format: isPack ? 'Pack' : 'Individual',
         isPack: isPack,
         price_usd: p.precio_usd // para transparencia
@@ -891,15 +896,6 @@ app.post('/api/mp/create_preference', async (req, res) => {
     const { items, cliente, total } = req.body;
     if (!items || !items.length) return res.status(400).json({ error: 'Sin ítems' });
 
-    if (!MP_ACCESS_TOKEN) {
-      // Sin token configurado: modo demo
-      return res.json({
-        demo: true,
-        message: 'Mercado Pago no configurado. Configure MP_ACCESS_TOKEN en Render.',
-        init_point: `https://wa.me/541121918502?text=${encodeURIComponent(`Pedido:\n${items.map(i=>`- ${i.title} x${i.quantity} = $${(i.unit_price*i.quantity).toLocaleString('es-AR')}`).join('\n')}\nTotal: $${total?.toLocaleString('es-AR')||0} ARS`)}`
-      });
-    }
-
     // 1. Guardar orden pendiente en la DB
     const ordenRes = await pool.query(
       `INSERT INTO ordenes_web (items, total_ars, cliente_nombre, cliente_email, cliente_telefono, mp_status, estado)
@@ -907,6 +903,16 @@ app.post('/api/mp/create_preference', async (req, res) => {
       [JSON.stringify(items), total || 0, cliente?.nombre || '', cliente?.email || '', cliente?.telefono || '']
     );
     const ordenId = ordenRes.rows[0].id;
+
+    if (!MP_ACCESS_TOKEN) {
+      // Sin token configurado: modo demo - pero ya registramos la orden arriba
+      return res.json({
+        demo: true,
+        orden_id: ordenId,
+        message: 'Mercado Pago no configurado. Configure MP_ACCESS_TOKEN en Render.',
+        init_point: `https://wa.me/541121918502?text=${encodeURIComponent(`Pedido Web #${ordenId}:\n${items.map(i=>`- ${i.title} x${i.quantity} = $${(i.unit_price*i.quantity).toLocaleString('es-AR')}`).join('\n')}\nTotal: $${total?.toLocaleString('es-AR')||0} ARS\n\nHola, te escribo para coordinar el pago de este pedido.`)}`
+      });
+    }
 
     // 2. Crear preferencia en MP
     const prefBody = {

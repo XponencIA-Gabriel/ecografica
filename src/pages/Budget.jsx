@@ -1,160 +1,221 @@
-import { useState } from 'react';
-import { Upload, Send, FileText, CheckCircle, PenTool } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from "react";
+import { Send, CheckCircle, ChevronDown } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+// Opciones de configuración del formulario
+const SUSTRATOS = ["Estándar (incluido)", "Papel mate 150g", "Papel brillante 150g", "Papel obra 90g", "Vinilo autoadhesivo", "Lona 440g", "PVC espumado 3mm", "PVC espumado 5mm", "Forex 5mm", "Canvas", "Tela", "Otro (especificar)"];
+const TERMINACIONES = ["Sin terminación", "Plastificado mate", "Plastificado brillo", "Barniz UV", "Troquelado", "Encuadernado espiral", "Encuadernado anillado", "Con ojetillos", "Plegado", "Laminado soft touch", "Otro (especificar)"];
+const CANTIDADES = ["1", "10", "25", "50", "100", "250", "500", "1000", "2000", "5000", "Otra"];
+const URGENCIAS = ["Normal (5-7 días hábiles)", "Urgente (2-4 días hábiles)", "Express (24-48hs, consultar disponibilidad)"];
+const TIPOS_ARCHIVO = ["Ya tengo el diseño listo (PDF, AI, PSD)", "Necesito ayuda con el diseño", "Tengo una referencia / idea pero sin archivo"];
+const PRODUCTOS = [
+  "Tarjetas de presentación", "Flyers A5 / A4", "Folleto díptico / tríptico", "Afiche / Póster", "Stickers / Etiquetas",
+  "Banner con portabanner", "Lona / Vinilo gran formato", "Roll Up", "Back de prensa",
+  "Cartel PVC / Forex", "Letras corpóreas", "Señalética",
+  "Remera estampada", "Buzo / Campera", "Bolsa de tela", "Taza sublimada",
+  "Diseño gráfico (logo, identidad)", "Packaging", "Otro (especificar)"
+];
+
+const SelectWithCustom = ({ label, value, customValue, onChange, onChangeCustom, options, optional, customPlaceholder }) => {
+  const isCustom = value && value.startsWith("Otr");
+  return (
+    <div>
+      <label className="block text-xs font-semibold text-white mb-1.5 uppercase tracking-wider">
+        {label} {optional && <span className="text-[#a1a1aa] font-normal normal-case text-xs">(Opcional)</span>}
+      </label>
+      <div className="relative z-10">
+        <select
+          className={`w-full px-4 py-3 bg-[#09090b] ${isCustom ? 'rounded-t-xl border-b-[0.5px] border-b-white/5' : 'rounded-xl'} border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm appearance-none cursor-pointer pr-9`}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+        >
+          {options.map(o => <option key={o} value={o}>{o}</option>)}
+        </select>
+        <ChevronDown size={15} className={`absolute right-3 ${isCustom ? 'top-[22px]' : 'top-1/2'} -translate-y-1/2 text-[#a1a1aa] pointer-events-none`} />
+      </div>
+      {isCustom && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative -mt-1 z-0"
+        >
+          <input
+            type="text"
+            placeholder={customPlaceholder || "Especificar acá..."}
+            className="w-full px-4 py-3 pt-4 bg-[#18181b] rounded-b-xl border border-t-0 border-[#39a935]/50 outline-none focus:border-[#39a935] transition-all text-sm"
+            value={customValue}
+            onChange={e => onChangeCustom(e.target.value)}
+            autoFocus
+            required
+          />
+        </motion.div>
+      )}
+    </div>
+  );
+};
 
 export default function Budget() {
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    product: 'Etiquetas autoadhesivas en plano',
-    message: '',
+    name: "", phone: "", email: "",
+    product: PRODUCTOS[0], productCustom: "",
+    cantidad: "100", cantidadCustom: "",
+    sustrato: SUSTRATOS[0], sustratoCustom: "",
+    terminacion: TERMINACIONES[0], terminacionCustom: "",
+    urgencia: URGENCIAS[0],
+    tipoArchivo: TIPOS_ARCHIVO[0],
+    message: "",
   });
 
-  const products = [
-    "Etiquetas autoadhesivas en plano",
-    "Etiquetas autoadhesivas en rollo",
-    "Tags para ropa",
-    "Stickers",
-    "Folletos",
-    "Tarjetas",
-    "Gigantografías",
-    "Posters",
-    "Remeras",
-    "Impresiones color y b/n",
-    "Talonarios AFIP",
-    "Libros",
-    "Otro"
-  ];
+  const set = (key) => (val) => setFormData(prev => ({ ...prev, [key]: val }));
+
+  const getFinalVal = (val, customVal) => {
+    if (val && val.startsWith("Otr")) return customVal || "A definir";
+    return val;
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const message = `Hola! Solicito presupuesto para:\nProducto: ${formData.product}\nNombre: ${formData.name}\nMensaje: ${formData.message}`;
-    window.open(`https://wa.me/541121918502?text=${encodeURIComponent(message)}`, '_blank');
+    const finalProduct = getFinalVal(formData.product, formData.productCustom);
+    const finalCantidad = getFinalVal(formData.cantidad, formData.cantidadCustom);
+    const finalSustrato = getFinalVal(formData.sustrato, formData.sustratoCustom);
+    const finalTerminacion = getFinalVal(formData.terminacion, formData.terminacionCustom);
+
+    const lines = [
+      `📋 *Presupuesto a medida — Ecográfica*`,
+      ``,
+      `👤 *Datos de contacto:*`,
+      `Nombre: ${formData.name}`,
+      formData.phone ? `WhatsApp: ${formData.phone}` : null,
+      formData.email ? `Email: ${formData.email}` : null,
+      ``,
+      `🖨️ *Detalles del pedido:*`,
+      `Producto: ${finalProduct}`,
+      `Cantidad: ${finalCantidad}`,
+      `Sustrato / Material: ${finalSustrato}`,
+      `Terminación: ${finalTerminacion}`,
+      `Urgencia: ${formData.urgencia}`,
+      `Archivo: ${formData.tipoArchivo}`,
+      formData.message ? `\n📝 Descripción adicional:\n${formData.message}` : null,
+    ].filter(Boolean).join("\n");
+
+    window.open(`https://wa.me/541121918502?text=${encodeURIComponent(lines)}`, "_blank");
     setSubmitted(true);
   };
 
   return (
-    <div className="pt-32 pb-20 bg-[#FCFBF8] min-h-screen">
+    <div className="pt-32 pb-20 bg-[#09090b] min-h-screen">
       <div className="max-w-4xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-6xl font-serif font-bold text-[#18181B] mb-4">Presupuesto a medida</h1>
-          <p className="text-[#6B6B6B] text-lg max-w-xl mx-auto">
-            Completá el formulario para trabajos personalizados o especiales. Nos contactaremos con vos a la brevedad.
+        <div className="text-center mb-12">
+          <p className="text-[#39a935] text-xs font-semibold tracking-widest uppercase mb-4">Presupuesto personalizado</p>
+          <h1 className="text-4xl md:text-5xl font-sans font-bold text-white mb-4">Presupuestá tu pedido</h1>
+          <p className="text-[#a1a1aa] text-base max-w-lg mx-auto">
+            Completá el formulario y te cotizamos al instante por WhatsApp. Cuanto más detalle des, más precisa será la cotización.
           </p>
         </div>
 
         <AnimatePresence mode="wait">
           {submitted ? (
-             <motion.div 
-               key="success"
-               initial={{ scale: 0.95, opacity: 0 }} 
-               animate={{ scale: 1, opacity: 1 }}
-               exit={{ scale: 0.95, opacity: 0 }}
-               className="bg-white p-12 rounded-3xl border border-black/5 shadow-xl text-center max-w-lg mx-auto"
-             >
-               <div className="w-20 h-20 bg-[#C2913A] text-white rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg shadow-[#C2913A]/20">
-                 <CheckCircle size={40} />
-               </div>
-               <h2 className="text-3xl font-serif font-bold text-[#18181B] mb-4">¡Solicitud enviada!</h2>
-               <p className="text-[#6B6B6B] mb-8 leading-relaxed">
-                 Te redirigimos a WhatsApp para coordinar los detalles. Si tenés archivos de diseño, allí nos los podés enviar.
-               </p>
-               <button 
-                 onClick={() => setSubmitted(false)} 
-                 className="bg-[#18181B] text-white px-8 py-3.5 rounded-full text-sm font-medium hover:opacity-80 transition-opacity"
-               >
-                 Solicitar otro presupuesto
-               </button>
-             </motion.div>
-          ) : (
-            <motion.div 
-               key="form"
-               initial={{ opacity: 0, y: 20 }}
-               animate={{ opacity: 1, y: 0 }}
-               exit={{ opacity: 0, y: -20 }}
-               className="grid md:grid-cols-[1fr_1.5fr] gap-8 items-start"
+            <motion.div
+              key="success"
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="bg-[#18181b] p-12 rounded-3xl border border-white/5 shadow-xl text-center max-w-lg mx-auto"
             >
-              <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm">
-                <h3 className="font-bold text-[#18181B] mb-6 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#ECEAE3] flex items-center justify-center">
-                    <FileText size={16} className="text-[#18181B]" />
+              <div className="w-20 h-20 bg-[#39a935] text-white rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg shadow-[#39a935]/20">
+                <CheckCircle size={40} />
+              </div>
+              <h2 className="text-3xl font-sans font-bold text-white mb-4">¡Solicitud enviada!</h2>
+              <p className="text-[#a1a1aa] mb-8 leading-relaxed">
+                Te abrimos WhatsApp con todos los detalles del pedido. Si tenés archivos de diseño, podés enviárnoslos ahí.
+              </p>
+              <button
+                onClick={() => setSubmitted(false)}
+                className="bg-[#39a935] text-white px-8 py-3.5 rounded-full text-sm font-medium hover:opacity-80 transition-opacity"
+              >
+                Solicitar otro presupuesto
+              </button>
+            </motion.div>
+          ) : (
+            <motion.form
+              key="form"
+              onSubmit={handleSubmit}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-6"
+            >
+              {/* Datos de contacto */}
+              <div className="bg-[#18181b] p-8 rounded-3xl border border-white/5 shadow-sm">
+                <h2 className="font-bold text-white mb-6 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-white/10 text-white rounded-full flex items-center justify-center text-sm font-bold">1</div>
+                  Tus datos de contacto
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="md:col-span-1">
+                    <label className="block text-xs font-semibold text-white mb-1.5 uppercase tracking-wider">Nombre *</label>
+                    <input type="text" required placeholder="Tu nombre completo"
+                      className="w-full px-4 py-3 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm"
+                      value={formData.name} onChange={e => set("name")(e.target.value)} />
                   </div>
-                  Tus datos
-                </h3>
-                <div className="space-y-4">
                   <div>
-                    <input 
-                      type="text" 
-                      placeholder="Nombre completo" 
-                      className="w-full px-5 py-3.5 bg-[#FCFBF8] rounded-xl border border-black/5 outline-none focus:border-[#C2913A] focus:ring-1 focus:ring-[#C2913A] transition-all text-sm"
-                      required
-                      onChange={e => setFormData({...formData, name: e.target.value})}
-                    />
+                    <label className="block text-xs font-semibold text-white mb-1.5 uppercase tracking-wider">WhatsApp *</label>
+                    <input type="tel" required placeholder="11 1234-5678"
+                      className="w-full px-4 py-3 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm"
+                      value={formData.phone} onChange={e => set("phone")(e.target.value)} />
                   </div>
                   <div>
-                    <input 
-                      type="email" 
-                      placeholder="Correo electrónico" 
-                      className="w-full px-5 py-3.5 bg-[#FCFBF8] rounded-xl border border-black/5 outline-none focus:border-[#C2913A] focus:ring-1 focus:ring-[#C2913A] transition-all text-sm"
-                      required
-                      onChange={e => setFormData({...formData, email: e.target.value})}
-                    />
-                  </div>
-                  <div>
-                    <input 
-                      type="tel" 
-                      placeholder="WhatsApp (con código de área)" 
-                      className="w-full px-5 py-3.5 bg-[#FCFBF8] rounded-xl border border-black/5 outline-none focus:border-[#C2913A] focus:ring-1 focus:ring-[#C2913A] transition-all text-sm"
-                      required
-                      onChange={e => setFormData({...formData, phone: e.target.value})}
-                    />
+                    <label className="block text-xs font-semibold text-white mb-1.5 uppercase tracking-wider">Email <span className="text-[#a1a1aa] font-normal normal-case text-xs">(Opcional)</span></label>
+                    <input type="email" placeholder="tu@email.com"
+                      className="w-full px-4 py-3 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm"
+                      value={formData.email} onChange={e => set("email")(e.target.value)} />
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm">
-                <h3 className="font-bold text-[#18181B] mb-6 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#ECEAE3] flex items-center justify-center">
-                    <PenTool size={16} className="text-[#18181B]" />
+              {/* Detalles del pedido */}
+              <div className="bg-[#18181b] p-8 rounded-3xl border border-white/5 shadow-sm">
+                <h2 className="font-bold text-white mb-6 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-white/10 text-white rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                  Detalles del pedido
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="md:col-span-2">
+                    <SelectWithCustom label="¿Qué producto necesitás?" value={formData.product} customValue={formData.productCustom} onChange={set("product")} onChangeCustom={set("productCustom")} options={PRODUCTOS} customPlaceholder="Especificar nombre del producto..." />
                   </div>
-                  Detalles de producción
-                </h3>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-semibold text-[#18181B] mb-2">¿Qué producto necesitás?</label>
-                    <select 
-                      className="w-full px-5 py-3.5 bg-[#FCFBF8] rounded-xl border border-black/5 outline-none focus:border-[#C2913A] focus:ring-1 focus:ring-[#C2913A] transition-all text-sm appearance-none cursor-pointer"
-                      value={formData.product}
-                      onChange={e => setFormData({...formData, product: e.target.value})}
-                    >
-                      {products.map(p => <option key={p} value={p}>{p}</option>)}
-                    </select>
+                  <SelectWithCustom label="Cantidad estimada" value={formData.cantidad} customValue={formData.cantidadCustom} onChange={set("cantidad")} onChangeCustom={set("cantidadCustom")} options={CANTIDADES} customPlaceholder="Ej: 300, 1500, etc." />
+                  <SelectWithCustom label="Urgencia" value={formData.urgencia} onChange={set("urgencia")} options={URGENCIAS} />
+                  <SelectWithCustom label="Sustrato / Material" value={formData.sustrato} customValue={formData.sustratoCustom} onChange={set("sustrato")} onChangeCustom={set("sustratoCustom")} options={SUSTRATOS} customPlaceholder="Especificar el material o gramaje deseado..." />
+                  <SelectWithCustom label="Terminación" value={formData.terminacion} customValue={formData.terminacionCustom} onChange={set("terminacion")} onChangeCustom={set("terminacionCustom")} options={TERMINACIONES} customPlaceholder="Especificar terminaciones, cortes o extras..." />
+                  <div className="md:col-span-2">
+                    <SelectWithCustom label="Estado del archivo de diseño" value={formData.tipoArchivo} onChange={set("tipoArchivo")} options={TIPOS_ARCHIVO} />
                   </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-[#18181B] mb-2">Especificaciones</label>
-                    <textarea 
-                      rows="4"
-                      placeholder="Contanos sobre tu proyecto: medidas, cantidades estimadas, tipo de material que buscás, etc..."
-                      className="w-full px-5 py-3.5 bg-[#FCFBF8] rounded-xl border border-black/5 outline-none focus:border-[#C2913A] focus:ring-1 focus:ring-[#C2913A] transition-all text-sm resize-none"
-                      onChange={e => setFormData({...formData, message: e.target.value})}
-                      required
-                    ></textarea>
-                  </div>
-                  
-                  <div className="p-8 border-2 border-dashed border-black/10 rounded-2xl text-center hover:border-[#C2913A]/40 hover:bg-[#C2913A]/5 transition-all cursor-pointer bg-[#FCFBF8]">
-                    <Upload className="mx-auto mb-3 text-[#C2913A]" size={28} />
-                    <p className="text-sm font-medium text-[#18181B]">Subir archivos de diseño (Opcional)</p>
-                    <p className="text-xs text-[#6B6B6B] mt-1">Soporta PDF, AI, JPG (Máx. 50MB)</p>
-                  </div>
-
-                  <button type="submit" className="w-full bg-[#18181B] text-white py-4 rounded-full text-base font-semibold hover:opacity-80 transition-opacity flex items-center justify-center gap-2 mt-4">
-                    Continuar por WhatsApp <Send size={18} />
-                  </button>
-                </form>
+                </div>
               </div>
-            </motion.div>
+
+              {/* Descripción libre */}
+              <div className="bg-[#18181b] p-8 rounded-3xl border border-white/5 shadow-sm">
+                <h2 className="font-bold text-white mb-4 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-white/10 text-white rounded-full flex items-center justify-center text-sm font-bold">3</div>
+                  Descripción adicional <span className="text-[#a1a1aa] font-normal text-sm">(Opcional)</span>
+                </h2>
+                <textarea
+                  rows="4"
+                  placeholder="Añadí comentarios adicionales, links a archivos de Drive o lo que consideres importante para cotizar tu pedido o terminar de explicar las variables que seleccionaste en 'Otro'."
+                  className="w-full px-5 py-4 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] transition-all text-sm resize-none"
+                  value={formData.message}
+                  onChange={e => set("message")(e.target.value)}
+                />
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                className="w-full bg-[#39a935] text-white py-4 rounded-full text-base font-semibold hover:opacity-80 transition-opacity flex items-center justify-center gap-2"
+              >
+                Enviar y cotizar por WhatsApp <Send size={18} />
+              </button>
+              <p className="text-center text-xs text-[#a1a1aa]">Te respondemos en menos de 2 horas en horario comercial.</p>
+            </motion.form>
           )}
         </AnimatePresence>
       </div>

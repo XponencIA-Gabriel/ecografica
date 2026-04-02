@@ -70,11 +70,11 @@ export function CheckoutPage({ cart, onClearCart }) {
 
   if (cart.length === 0 && step === 'form') {
     return (
-      <div className="pt-32 pb-20 min-h-screen bg-[#FCFBF8] flex items-center justify-center">
+      <div className="pt-32 pb-20 min-h-screen bg-[#09090b] flex items-center justify-center">
         <div className="text-center max-w-sm">
-          <ShoppingCart size={64} className="mx-auto text-black/15 mb-6" />
-          <h1 className="font-serif text-3xl font-bold text-[#18181B] mb-3">Tu carrito está vacío</h1>
-          <p className="text-[#6B6B6B] mb-8">Explorá el catálogo y cotizá tus productos.</p>
+          <ShoppingCart size={64} className="mx-auto text-white/15 mb-6" />
+          <h1 className="font-serif text-3xl font-bold text-white mb-3">Tu carrito está vacío</h1>
+          <p className="text-[#a1a1aa] mb-8">Explorá el catálogo y cotizá tus productos.</p>
           <Link to="/productos" className="bg-[#18181B] text-white px-8 py-3.5 rounded-full text-sm font-semibold hover:opacity-80 transition-opacity">
             Ver catálogo
           </Link>
@@ -84,34 +84,34 @@ export function CheckoutPage({ cart, onClearCart }) {
   }
 
   return (
-    <div className="pt-28 pb-20 min-h-screen bg-[#FCFBF8]">
+    <div className="pt-28 pb-20 min-h-screen bg-[#09090b]">
       <div className="max-w-4xl mx-auto px-4 md:px-6">
         
         <div className="mb-10">
-          <Link to="/productos" className="inline-flex items-center gap-2 text-sm text-[#6B6B6B] hover:text-[#18181B] transition-colors mb-6">
+          <Link to="/productos" className="inline-flex items-center gap-2 text-sm text-[#a1a1aa] hover:text-white transition-colors mb-6">
             <ArrowLeft size={16} /> Volver al catálogo
           </Link>
-          <h1 className="font-serif text-4xl md:text-5xl font-bold text-[#18181B] mb-2">Checkout</h1>
-          <p className="text-[#6B6B6B]">Revisá tu pedido y completá tus datos para pagar.</p>
+          <h1 className="font-serif text-4xl md:text-5xl font-bold text-white mb-2">Checkout</h1>
+          <p className="text-[#a1a1aa]">Revisá tu pedido y completá tus datos para pagar.</p>
         </div>
 
         <AnimatePresence mode="wait">
           {step === 'processing' && (
             <motion.div key="processing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-24">
-              <div className="w-16 h-16 border-4 border-[#C2913A]/30 border-t-[#C2913A] rounded-full animate-spin mx-auto mb-6" />
-              <p className="font-bold text-[#18181B] text-xl">Procesando tu pedido…</p>
-              <p className="text-[#6B6B6B] text-sm mt-2">Conectando con Mercado Pago</p>
+              <div className="w-16 h-16 border-4 border-[#39a935]/30 border-t-[#39a935] rounded-full animate-spin mx-auto mb-6" />
+              <p className="font-bold text-white text-xl">Procesando tu pedido…</p>
+              <p className="text-[#a1a1aa] text-sm mt-2">Conectando con Mercado Pago</p>
             </motion.div>
           )}
 
           {step === 'done' && isDemo && (
-            <motion.div key="demo" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-3xl p-10 border border-[#C2913A]/20 text-center max-w-lg mx-auto shadow-xl">
-              <div className="w-20 h-20 bg-[#C2913A]/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Zap size={36} className="text-[#C2913A]" />
+            <motion.div key="demo" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-[#18181b] rounded-3xl p-10 border border-[#39a935]/20 text-center max-w-lg mx-auto shadow-xl">
+              <div className="w-20 h-20 bg-[#39a935]/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Zap size={36} className="text-[#39a935]" />
               </div>
-              <h2 className="font-serif text-2xl font-bold text-[#18181B] mb-3">Modo sin pagos configurados</h2>
-              <p className="text-[#6B6B6B] mb-2 text-sm">Mercado Pago no está configurado aún en el servidor.</p>
-              <p className="text-[#6B6B6B] mb-6 text-sm">Tu pedido fue registrado. Vas a ser redirigido a WhatsApp para coordinar el pago.</p>
+              <h2 className="font-serif text-2xl font-bold text-white mb-3">Modo sin pagos configurados</h2>
+              <p className="text-[#a1a1aa] mb-2 text-sm">Mercado Pago no está configurado aún en el servidor.</p>
+              <p className="text-[#a1a1aa] mb-6 text-sm">Tu pedido fue registrado. Vas a ser redirigido a WhatsApp para coordinar el pago.</p>
               <a href={initPoint} target="_blank" rel="noopener noreferrer"
                 className="bg-[#25D366] text-white px-8 py-3.5 rounded-full font-semibold hover:opacity-80 transition-opacity inline-flex items-center gap-2">
                 Continuar por WhatsApp
@@ -124,39 +124,39 @@ export function CheckoutPage({ cart, onClearCart }) {
               
               {/* ── Formulario datos cliente ── */}
               <form onSubmit={handleCheckout} className="space-y-5">
-                <div className="bg-white rounded-3xl p-8 border border-black/5 shadow-sm">
-                  <h2 className="font-bold text-[#18181B] text-lg mb-6 flex items-center gap-3">
+                <div className="bg-[#18181b] rounded-3xl p-8 border border-white/5 shadow-sm">
+                  <h2 className="font-bold text-white text-lg mb-6 flex items-center gap-3">
                     <div className="w-8 h-8 bg-[#18181B] text-white rounded-full flex items-center justify-center text-sm font-bold">1</div>
                     Tus datos
                   </h2>
                   <div className="space-y-4">
                     <div className="relative">
-                      <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6B6B6B]" />
+                      <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a1a1aa]" />
                       <input type="text" placeholder="Nombre completo *" required
-                        className="w-full pl-11 pr-5 py-3.5 bg-[#FCFBF8] rounded-xl border border-black/8 outline-none focus:border-[#C2913A] focus:ring-2 focus:ring-[#C2913A]/10 transition-all text-sm"
+                        className="w-full pl-11 pr-5 py-3.5 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] focus:ring-2 focus:ring-[#39a935]/10 transition-all text-sm"
                         value={cliente.nombre} onChange={e => setCliente(p => ({ ...p, nombre: e.target.value }))} />
                     </div>
                     <div className="relative">
-                      <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6B6B6B]" />
-                      <input type="email" placeholder="Email (para confirmar el pedido)"
-                        className="w-full pl-11 pr-5 py-3.5 bg-[#FCFBF8] rounded-xl border border-black/8 outline-none focus:border-[#C2913A] focus:ring-2 focus:ring-[#C2913A]/10 transition-all text-sm"
+                      <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a1a1aa]" />
+                      <input type="email" placeholder="Email (Opcional — para recibir confirmación)"
+                        className="w-full pl-11 pr-5 py-3.5 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] focus:ring-2 focus:ring-[#39a935]/10 transition-all text-sm"
                         value={cliente.email} onChange={e => setCliente(p => ({ ...p, email: e.target.value }))} />
                     </div>
                     <div className="relative">
-                      <Phone size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6B6B6B]" />
+                      <Phone size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a1a1aa]" />
                       <input type="tel" placeholder="WhatsApp (para coordinar la entrega)"
-                        className="w-full pl-11 pr-5 py-3.5 bg-[#FCFBF8] rounded-xl border border-black/8 outline-none focus:border-[#C2913A] focus:ring-2 focus:ring-[#C2913A]/10 transition-all text-sm"
+                        className="w-full pl-11 pr-5 py-3.5 bg-[#09090b] rounded-xl border border-white/8 outline-none focus:border-[#39a935] focus:ring-2 focus:ring-[#39a935]/10 transition-all text-sm"
                         value={cliente.telefono} onChange={e => setCliente(p => ({ ...p, telefono: e.target.value }))} />
                     </div>
                   </div>
                 </div>
 
                 {/* Resumen mobile */}
-                <div className="md:hidden bg-white rounded-3xl p-6 border border-black/5 shadow-sm">
-                  <h2 className="font-bold text-[#18181B] mb-4">Resumen</h2>
+                <div className="md:hidden bg-[#18181b] rounded-3xl p-6 border border-white/5 shadow-sm">
+                  <h2 className="font-bold text-white mb-4">Resumen</h2>
                   {cart.map(item => (
-                    <div key={item.id} className="flex justify-between text-sm py-2 border-b border-black/5">
-                      <span className="text-[#18181B] font-medium truncate mr-4">
+                    <div key={item.id} className="flex justify-between text-sm py-2 border-b border-white/5">
+                      <span className="text-white font-medium truncate mr-4">
                         {item.displayName ?? item.name} ×{item.quantity}
                       </span>
                       <span className="font-bold font-sans shrink-0">
@@ -177,7 +177,7 @@ export function CheckoutPage({ cart, onClearCart }) {
                 )}
 
                 {hasUnpriced && (
-                  <div className="bg-[#C2913A]/10 border border-[#C2913A]/20 rounded-xl px-4 py-3 text-sm text-[#C2913A]">
+                  <div className="bg-[#39a935]/10 border border-[#39a935]/20 rounded-xl px-4 py-3 text-sm text-[#39a935]">
                     ⚠️ Algunos productos requieren cotización. Serán confirmados por WhatsApp.
                   </div>
                 )}
@@ -188,52 +188,52 @@ export function CheckoutPage({ cart, onClearCart }) {
                   {mpConfig.enabled ? 'Pagar con Mercado Pago' : 'Confirmar pedido'}
                 </button>
 
-                <div className="flex items-center justify-center gap-2 text-xs text-[#6B6B6B]">
-                  <Shield size={12} /> Pago 100% seguro con Mercado Pago
+                <div className="flex items-center justify-center gap-2 text-xs text-[#a1a1aa]">
+                  <Shield size={12} /> {mpConfig.enabled ? 'Pago 100% seguro con Mercado Pago' : 'Coordinamos el pago por WhatsApp'}
                 </div>
               </form>
 
               {/* ── Resumen del pedido (desktop) ── */}
               <div className="hidden md:block sticky top-28">
-                <div className="bg-white rounded-3xl p-8 border border-black/5 shadow-sm">
-                  <h2 className="font-bold text-[#18181B] text-lg mb-6 flex items-center gap-3">
-                    <div className="w-8 h-8 bg-[#ECEAE3] text-[#18181B] rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                <div className="bg-[#18181b] rounded-3xl p-8 border border-white/5 shadow-sm">
+                  <h2 className="font-bold text-white text-lg mb-6 flex items-center gap-3">
+                    <div className="w-8 h-8 bg-[#18181b] text-white rounded-full flex items-center justify-center text-sm font-bold">2</div>
                     Revisá tu pedido
                   </h2>
                   <div className="space-y-4">
                     {cart.map(item => (
                       <div key={item.id} className="flex gap-3">
                         {item.image ? (
-                          <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#ECEAE3] shrink-0">
+                          <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#18181b] shrink-0">
                             <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                           </div>
                         ) : (
-                          <div className="w-14 h-14 rounded-xl bg-[#ECEAE3] shrink-0" />
+                          <div className="w-14 h-14 rounded-xl bg-[#18181b] shrink-0" />
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-[#18181B] leading-tight line-clamp-2">
+                          <p className="text-sm font-semibold text-white leading-tight line-clamp-2">
                             {item.displayName ?? item.name}
                           </p>
                           {item.specs && (
-                            <p className="text-[10px] text-[#6B6B6B] mt-0.5">
+                            <p className="text-[10px] text-[#a1a1aa] mt-0.5">
                               {item.specs.cantidad?.toLocaleString('es-AR')} {item.specs.unidad}
                               {item.specs.material && item.specs.material !== 'Estándar' ? ` · ${item.specs.material}` : ''}
                             </p>
                           )}
-                          <p className="text-sm font-bold font-sans text-[#18181B] mt-1">
-                            {item.price ? fmtARS(item.price * item.quantity) : <span className="text-[#6B6B6B] font-normal text-xs">A cotizar</span>}
+                          <p className="text-sm font-bold font-sans text-white mt-1">
+                            {item.price ? fmtARS(item.price * item.quantity) : <span className="text-[#a1a1aa] font-normal text-xs">A cotizar</span>}
                           </p>
                         </div>
                       </div>
                     ))}
                   </div>
-                  <div className="border-t border-black/5 mt-6 pt-5">
+                  <div className="border-t border-white/5 mt-6 pt-5">
                     <div className="flex justify-between items-center">
-                      <span className="text-[#6B6B6B] text-sm">Total estimado</span>
-                      <span className="font-bold text-2xl font-sans text-[#18181B]">{fmtARS(total)}</span>
+                      <span className="text-[#a1a1aa] text-sm">Total estimado</span>
+                      <span className="font-bold text-2xl font-sans text-white">{fmtARS(total)}</span>
                     </div>
                     {hasUnpriced && (
-                      <p className="text-[10px] text-[#C2913A] mt-2">⚠️ Sujeto a confirmación por WhatsApp</p>
+                      <p className="text-[10px] text-[#39a935] mt-2">⚠️ Sujeto a confirmación por WhatsApp</p>
                     )}
                   </div>
                 </div>
@@ -278,7 +278,7 @@ export function PaymentResultPage({ type }) {
     },
     pending: {
       icon: <Clock size={48} className="text-white" />,
-      bg: 'bg-[#C2913A]',
+      bg: 'bg-[#39a935]',
       title: 'Pago pendiente',
       subtitle: 'Tu pago está siendo procesado.',
       message: 'Te notificaremos cuando se confirme. También podés consultar por WhatsApp.',
@@ -288,15 +288,15 @@ export function PaymentResultPage({ type }) {
   const cfg = configs[type] || configs.pending;
 
   return (
-    <div className="pt-32 pb-20 min-h-screen bg-[#FCFBF8] flex items-center justify-center">
+    <div className="pt-32 pb-20 min-h-screen bg-[#09090b] flex items-center justify-center">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md mx-4"
       >
-        <div className="bg-white rounded-3xl overflow-hidden shadow-2xl shadow-black/5">
+        <div className="bg-[#18181b] rounded-3xl overflow-hidden shadow-2xl shadow-white/5">
           <div className={`${cfg.bg} p-10 flex flex-col items-center text-center`}>
-            <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mb-5">
+            <div className="w-20 h-20 bg-[#18181b]/20 rounded-full flex items-center justify-center mb-5">
               {cfg.icon}
             </div>
             <h1 className="text-white font-serif text-3xl font-bold mb-2">{cfg.title}</h1>
@@ -304,16 +304,16 @@ export function PaymentResultPage({ type }) {
           </div>
           <div className="p-8 text-center">
             {ordenId && (
-              <p className="text-xs text-[#6B6B6B] mb-4">Pedido #{ordenId}</p>
+              <p className="text-xs text-[#a1a1aa] mb-4">Pedido #{ordenId}</p>
             )}
-            <p className="text-[#6B6B6B] mb-6">{cfg.message}</p>
+            <p className="text-[#a1a1aa] mb-6">{cfg.message}</p>
             <div className="flex flex-col gap-3">
               <Link to="/productos"
                 className="bg-[#18181B] text-white py-3.5 rounded-full font-semibold text-sm hover:opacity-80 transition-opacity text-center">
                 Seguir comprando
               </Link>
               <a href="https://wa.me/541121918502"
-                className="border border-[#18181B]/15 text-[#18181B] py-3.5 rounded-full font-semibold text-sm hover:bg-black/5 transition-colors text-center">
+                className="border border-white/15 text-white py-3.5 rounded-full font-semibold text-sm hover:bg-white/5 transition-colors text-center">
                 Consultar por WhatsApp
               </a>
             </div>

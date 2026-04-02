@@ -2,14 +2,14 @@ import { useState, useMemo } from 'react';
 import { Search, Box, ArrowRight, X, Calculator, Clock, ChevronRight, MessageCircle, ShoppingCart } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// ─── CATEGORÍAS CON ICONOS EMOJI ─────────────────────────────────────────────
+// ─── CATEGORÍAS ─────────────────────────────────────────────
 const CATEGORY_META = {
-  'Todas': { emoji: '✦', color: '#18181B' },
-  'IMPRESIÓN DIGITAL / OFFSET': { emoji: '🖨️', color: '#2563EB' },
-  'GRAN FORMATO': { emoji: '🪟', color: '#7C3AED' },
-  'STICKERS & ETIQUETAS': { emoji: '🏷️', color: '#D97706' },
-  'CARTELERÍA': { emoji: '🪧', color: '#059669' },
-  'TEXTIL & MERCHANDISING': { emoji: '👕', color: '#DB2777' },
+  'Todas': { color: '#ffffff' },
+  'IMPRESIÓN DIGITAL / OFFSET': { color: '#2563EB' },
+  'GRAN FORMATO': { color: '#7C3AED' },
+  'STICKERS & ETIQUETAS': { color: '#D97706' },
+  'CARTELERÍA': { color: '#059669' },
+  'TEXTIL & MERCHANDISING': { color: '#DB2777' },
 };
 
 // ─── FORMAT DE PRECIO EN ARS ─────────────────────────────────────────────────
@@ -86,26 +86,26 @@ function QuotationModal({ product, onClose, onAddToCart }) {
       exit={{ opacity: 0 }}
     >
       {/* Overlay */}
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-white/50 backdrop-blur-sm" onClick={onClose} />
 
       <motion.div
-        className="relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
+        className="relative w-full sm:max-w-lg bg-[#18181b] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 80, opacity: 0 }}
         transition={{ type: 'spring', damping: 28, stiffness: 240 }}
       >
         {/* Header */}
-        <div className="flex items-start justify-between p-6 pb-4 border-b border-black/5">
+        <div className="flex items-start justify-between p-6 pb-4 border-b border-white/5">
           <div className="flex-1 pr-4">
-            <p className="text-xs font-semibold text-[#C2913A] uppercase tracking-widest mb-1">{product.category}</p>
-            <h2 className="font-bold text-[#18181B] text-xl leading-tight">{product.name}</h2>
+            <p className="text-xs font-semibold text-[#39a935] uppercase tracking-widest mb-1">{product.category}</p>
+            <h2 className="font-bold text-white text-xl leading-tight">{product.name}</h2>
             {product.especificaciones && (
-              <p className="text-[#6B6B6B] text-sm mt-1">{product.especificaciones}</p>
+              <p className="text-[#a1a1aa] text-sm mt-1">{product.especificaciones}</p>
             )}
           </div>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-black/5 transition-colors shrink-0">
-            <X size={18} className="text-[#6B6B6B]" />
+          <button onClick={onClose} className="p-2 rounded-full hover:bg-white/5 transition-colors shrink-0">
+            <X size={18} className="text-[#a1a1aa]" />
           </button>
         </div>
 
@@ -113,15 +113,15 @@ function QuotationModal({ product, onClose, onAddToCart }) {
         <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
           {/* Imagen si tiene */}
           {product.image && (
-            <div className="rounded-2xl overflow-hidden aspect-[16/7] bg-[#ECEAE3]">
+            <div className="rounded-2xl overflow-hidden aspect-[16/7] bg-[#18181b]">
               <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
             </div>
           )}
 
           {/* CANTIDAD */}
           <div>
-            <label className="block text-sm font-semibold text-[#18181B] mb-3">
-              <Calculator size={14} className="inline mr-2 text-[#C2913A]" />
+            <label className="block text-sm font-semibold text-white mb-3">
+              <Calculator size={14} className="inline mr-2 text-[#39a935]" />
               Cantidad
             </label>
             {product.quantities && product.quantities.length > 0 ? (
@@ -132,8 +132,8 @@ function QuotationModal({ product, onClose, onAddToCart }) {
                     onClick={() => setQty(q)}
                     className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${
                       qty === q
-                        ? 'bg-[#18181B] text-white border-[#18181B]'
-                        : 'bg-white text-[#18181B] border-black/15 hover:border-[#18181B]'
+                        ? 'bg-[#18181B] text-white border-white'
+                        : 'bg-[#18181b] text-white border-white/15 hover:border-white'
                     }`}
                   >
                     {q.toLocaleString('es-AR')} {product.unit ?? 'u'}
@@ -143,8 +143,8 @@ function QuotationModal({ product, onClose, onAddToCart }) {
                   onClick={() => setQty(null)}
                   className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${
                     qty === null
-                      ? 'bg-[#18181B] text-white border-[#18181B]'
-                      : 'bg-white text-[#18181B] border-black/15 hover:border-[#18181B]'
+                      ? 'bg-[#18181B] text-white border-white'
+                      : 'bg-[#18181b] text-white border-white/15 hover:border-white'
                   }`}
                 >
                   Otra
@@ -156,7 +156,7 @@ function QuotationModal({ product, onClose, onAddToCart }) {
                 type="number"
                 min="1"
                 placeholder="Ingresá la cantidad..."
-                className="mt-3 w-full px-4 py-3 rounded-xl border border-black/15 text-sm outline-none focus:border-[#C2913A] transition-colors"
+                className="mt-3 w-full px-4 py-3 rounded-xl border border-white/15 text-sm outline-none focus:border-[#39a935] transition-colors"
                 value={customQty}
                 onChange={e => setCustomQty(e.target.value)}
               />
@@ -166,7 +166,7 @@ function QuotationModal({ product, onClose, onAddToCart }) {
           {/* MATERIAL / SUSTRATO */}
           {product.materiales && product.materiales.length > 0 && (
             <div>
-              <label className="block text-sm font-semibold text-[#18181B] mb-3">Sustrato / Material</label>
+              <label className="block text-sm font-semibold text-white mb-3">Sustrato / Material</label>
               <div className="flex flex-wrap gap-2">
                 {product.materiales.map(m => (
                   <button
@@ -174,8 +174,8 @@ function QuotationModal({ product, onClose, onAddToCart }) {
                     onClick={() => setMaterial(m)}
                     className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${
                       material === m
-                        ? 'bg-[#C2913A] text-white border-[#C2913A]'
-                        : 'bg-white text-[#18181B] border-black/15 hover:border-[#C2913A]'
+                        ? 'bg-[#39a935] text-white border-[#39a935]'
+                        : 'bg-[#18181b] text-white border-white/15 hover:border-[#39a935]'
                     }`}
                   >
                     {m}
@@ -188,7 +188,7 @@ function QuotationModal({ product, onClose, onAddToCart }) {
           {/* TERMINACIÓN */}
           {product.terminaciones && product.terminaciones.length > 0 && (
             <div>
-              <label className="block text-sm font-semibold text-[#18181B] mb-3">Terminación</label>
+              <label className="block text-sm font-semibold text-white mb-3">Terminación</label>
               <div className="flex flex-wrap gap-2">
                 {product.terminaciones.map(t => (
                   <button
@@ -196,8 +196,8 @@ function QuotationModal({ product, onClose, onAddToCart }) {
                     onClick={() => setTerminacion(t)}
                     className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${
                       terminacion === t
-                        ? 'bg-[#18181B]/10 text-[#18181B] border-[#18181B]'
-                        : 'bg-white text-[#6B6B6B] border-black/15 hover:border-[#18181B]/40'
+                        ? 'bg-[#18181B]/10 text-white border-white'
+                        : 'bg-[#18181b] text-[#a1a1aa] border-white/15 hover:border-white/40'
                     }`}
                   >
                     {t}
@@ -209,31 +209,31 @@ function QuotationModal({ product, onClose, onAddToCart }) {
 
           {/* TIEMPO DE ENTREGA */}
           {product.entrega && (
-            <div className="flex items-center gap-2 text-sm text-[#6B6B6B] bg-[#FCFBF8] rounded-xl px-4 py-3">
-              <Clock size={14} className="text-[#C2913A] shrink-0" />
-              <span>Tiempo de entrega estimado: <strong className="text-[#18181B]">{product.entrega}</strong></span>
+            <div className="flex items-center gap-2 text-sm text-[#a1a1aa] bg-[#09090b] rounded-xl px-4 py-3">
+              <Clock size={14} className="text-[#39a935] shrink-0" />
+              <span>Tiempo de entrega estimado: <strong className="text-white">{product.entrega}</strong></span>
             </div>
           )}
         </div>
 
         {/* Footer con precio y acción */}
-        <div className="p-6 pt-0 border-t border-black/5">
+        <div className="p-6 pt-0 border-t border-white/5">
           {/* Precio estimado */}
           <div className="flex items-center justify-between mb-4 pt-4">
             <div>
-              <p className="text-xs text-[#6B6B6B] uppercase tracking-widest font-semibold mb-0.5">
+              <p className="text-xs text-[#a1a1aa] uppercase tracking-widest font-semibold mb-0.5">
                 {isLegacy && estimatedPrice ? 'Precio estimado' : 'Precio'}
               </p>
               {isLegacy && estimatedPrice ? (
-                <p className="text-3xl font-bold text-[#18181B] font-sans tracking-tight">
+                <p className="text-3xl font-bold text-white font-sans tracking-tight">
                   {formatARS(estimatedPrice)}
-                  <span className="text-sm font-normal text-[#6B6B6B] ml-2">ARS</span>
+                  <span className="text-sm font-normal text-[#a1a1aa] ml-2">ARS</span>
                 </p>
               ) : (
-                <p className="text-xl font-bold text-[#18181B] font-sans">A cotizar</p>
+                <p className="text-xl font-bold text-white font-sans">A cotizar</p>
               )}
               {isLegacy && estimatedPrice && (
-                <p className="text-[10px] text-[#6B6B6B] mt-0.5">Precio orientativo. Confirmar al momento del pedido.</p>
+                <p className="text-[10px] text-[#a1a1aa] mt-0.5">Precio orientativo. Confirmar al momento del pedido.</p>
               )}
             </div>
           </div>
@@ -249,7 +249,7 @@ function QuotationModal({ product, onClose, onAddToCart }) {
             ) : null}
             <button
               onClick={handleWhatsApp}
-              className={`${isLegacy && estimatedPrice ? 'col-span-2' : 'col-span-2'} border border-[#18181B]/20 text-[#18181B] py-3.5 rounded-full text-sm font-semibold hover:bg-black/5 transition-colors flex items-center justify-center gap-2`}
+              className={`${isLegacy && estimatedPrice ? 'col-span-2' : 'col-span-2'} border border-white/20 text-white py-3.5 rounded-full text-sm font-semibold hover:bg-white/5 transition-colors flex items-center justify-center gap-2`}
             >
               <MessageCircle size={16} /> Consultar por WhatsApp
             </button>
@@ -271,10 +271,10 @@ function ProductCard({ product, onOpenModal }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.2 }}
-      className="bg-white rounded-2xl overflow-hidden group border border-black/5 hover:shadow-xl transition-all duration-300 flex flex-col"
+      className="bg-[#18181b] rounded-2xl overflow-hidden group border border-white/5 hover:shadow-xl transition-all duration-300 flex flex-col"
     >
       {/* Imagen o placeholder */}
-      <div className="aspect-[4/3] bg-[#ECEAE3] relative flex items-center justify-center overflow-hidden">
+      <div className="aspect-[4/3] bg-[#18181b] relative flex items-center justify-center overflow-hidden">
         {product.image ? (
           <img
             src={product.image}
@@ -283,18 +283,18 @@ function ProductCard({ product, onOpenModal }) {
             loading="lazy"
           />
         ) : (
-          <Box className="text-black/10 transition-transform duration-500 group-hover:scale-110" size={56} />
+          <Box className="text-white/10 transition-transform duration-500 group-hover:scale-110" size={56} />
         )}
         {/* Badge categoría */}
         <div className="absolute top-3 left-3">
-          <span className="px-2.5 py-1 bg-white/90 backdrop-blur-sm text-[#18181B] text-[10px] font-bold uppercase tracking-wider rounded-full shadow-sm">
-            {(CATEGORY_META[product.category]?.emoji ?? '•')} {product.category.split(' ')[0]}
+          <span className="px-2.5 py-1 bg-[#18181b]/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider rounded-full shadow-sm">
+            {product.category.split(' ')[0]}
           </span>
         </div>
         {/* Badge "Con foto" indicator */}
         {product.source === 'legacy' && (
           <div className="absolute top-3 right-3">
-            <span className="px-2 py-0.5 bg-[#C2913A] text-white text-[9px] font-bold uppercase tracking-wider rounded-full">
+            <span className="px-2 py-0.5 bg-[#39a935] text-white text-[9px] font-bold uppercase tracking-wider rounded-full">
               Stock
             </span>
           </div>
@@ -303,27 +303,27 @@ function ProductCard({ product, onOpenModal }) {
 
       {/* Info */}
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-bold text-[#18181B] text-base leading-tight mb-1 line-clamp-2">
+        <h3 className="font-bold text-white text-base leading-tight mb-1 line-clamp-2">
           {product.name}
         </h3>
         {product.especificaciones && (
-          <p className="text-[10px] text-[#6B6B6B] uppercase tracking-widest mb-auto mt-1 line-clamp-1">
+          <p className="text-[10px] text-[#a1a1aa] uppercase tracking-widest mb-auto mt-1 line-clamp-1">
             {product.especificaciones}
           </p>
         )}
 
-        <div className="flex items-end justify-between mt-4 pt-3 border-t border-black/5">
+        <div className="flex items-end justify-between mt-4 pt-3 border-t border-white/5">
           <div>
-            <span className="text-[10px] text-[#6B6B6B] uppercase tracking-widest font-semibold block mb-0.5">
+            <span className="text-[10px] text-[#a1a1aa] uppercase tracking-widest font-semibold block mb-0.5">
               {hasPrice ? 'Desde' : 'Precio'}
             </span>
             {hasPrice ? (
-              <span className="text-xl font-bold text-[#18181B] font-sans tracking-tight">
+              <span className="text-xl font-bold text-white font-sans tracking-tight">
                 {formatARS(product.price)}
-                <span className="text-xs font-normal text-[#6B6B6B] ml-1">ARS</span>
+                <span className="text-xs font-normal text-[#a1a1aa] ml-1">ARS</span>
               </span>
             ) : (
-              <span className="text-base font-bold text-[#18181B] font-sans">Cotizar</span>
+              <span className="text-base font-bold text-white font-sans">Cotizar</span>
             )}
           </div>
           <button
@@ -375,32 +375,32 @@ export default function Shop({ products, onAddToCart }) {
   }, [filteredProducts, activeCategory, search]);
 
   return (
-    <div className="pt-28 pb-20 bg-[#FCFBF8] min-h-screen">
+    <div className="pt-28 pb-20 bg-[#09090b] min-h-screen">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
 
         {/* ── HEADER ─────────────────────────────────────────────────────── */}
         <div className="mb-10">
           <div className="mb-8">
-            <p className="text-[#C2913A] text-xs font-semibold tracking-widest uppercase mb-3">Catálogo completo</p>
-            <h1 className="text-5xl md:text-6xl font-serif font-bold text-[#18181B] mb-3">Productos</h1>
-            <p className="text-[#6B6B6B] text-lg max-w-lg">
+            <p className="text-[#39a935] text-xs font-semibold tracking-widest uppercase mb-3">Catálogo completo</p>
+            <h1 className="text-5xl md:text-6xl font-serif font-bold text-white mb-3">Productos</h1>
+            <p className="text-[#a1a1aa] text-lg max-w-lg">
               Elegí el producto, seleccioná el sustrato y la cantidad, y cotizá al instante.
             </p>
           </div>
 
           {/* Buscador */}
           <div className="relative max-w-md mb-6">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6B6B6B]" size={17} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a1a1aa]" size={17} />
             <input
               type="text"
               placeholder="Buscar producto…"
-              className="pl-11 pr-5 py-3.5 bg-white border border-black/10 rounded-full outline-none focus:border-[#C2913A] focus:ring-2 focus:ring-[#C2913A]/10 w-full text-sm transition-all"
+              className="pl-11 pr-5 py-3.5 bg-[#18181b] border border-white/10 rounded-full outline-none focus:border-[#39a935] focus:ring-2 focus:ring-[#39a935]/10 w-full text-sm transition-all"
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
             {search && (
               <button onClick={() => setSearch('')} className="absolute right-4 top-1/2 -translate-y-1/2">
-                <X size={15} className="text-[#6B6B6B]" />
+                <X size={15} className="text-[#a1a1aa]" />
               </button>
             )}
           </div>
@@ -408,7 +408,6 @@ export default function Shop({ products, onAddToCart }) {
           {/* ── TABS DE CATEGORÍAS ─────────────────────────────────────── */}
           <div className="flex gap-2 flex-wrap">
             {categories.map(cat => {
-              const meta = CATEGORY_META[cat] ?? { emoji: '•', color: '#18181B' };
               const isActive = activeCategory === cat;
               return (
                 <button
@@ -416,16 +415,12 @@ export default function Shop({ products, onAddToCart }) {
                   onClick={() => setActiveCategory(cat)}
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all border ${
                     isActive
-                      ? 'bg-[#18181B] text-white border-[#18181B] shadow-md'
-                      : 'bg-white text-[#18181B] border-black/10 hover:border-[#18181B]/40 hover:shadow-sm'
+                      ? 'bg-[#18181B] text-white border-white shadow-md'
+                      : 'bg-[#18181b] text-white border-white/10 hover:border-white/40 hover:shadow-sm'
                   }`}
                 >
-                  <span>{meta.emoji}</span>
-                  <span className="hidden sm:inline">
+                  <span>
                     {cat === 'Todas' ? 'Todas' : cat.split('/')[0].trim().replace('IMPRESIÓN DIGITAL', 'Digital/Offset').replace('GRAN FORMATO', 'Gran Formato').replace('STICKERS & ETIQUETAS', 'Stickers').replace('CARTELERÍA', 'Cartelería').replace('TEXTIL & MERCHANDISING', 'Textil')}
-                  </span>
-                  <span className="sm:hidden">
-                    {cat === 'Todas' ? 'Todas' : cat.split(' ')[0]}
                   </span>
                 </button>
               );
@@ -435,10 +430,10 @@ export default function Shop({ products, onAddToCart }) {
 
         {/* ── GRILLA DE PRODUCTOS ─────────────────────────────────────────── */}
         {Object.keys(groupedProducts).length === 0 ? (
-          <div className="py-32 text-center bg-white rounded-3xl border border-black/5">
-            <Box size={48} className="mx-auto text-black/20 mb-4" />
-            <p className="text-[#18181B] text-xl font-bold mb-2">Sin resultados</p>
-            <p className="text-[#6B6B6B]">Probá con otras palabras o quitá el filtro.</p>
+          <div className="py-32 text-center bg-[#18181b] rounded-3xl border border-white/5">
+            <Box size={48} className="mx-auto text-white/20 mb-4" />
+            <p className="text-white text-xl font-bold mb-2">Sin resultados</p>
+            <p className="text-[#a1a1aa]">Probá con otras palabras o quitá el filtro.</p>
           </div>
         ) : (
           Object.entries(groupedProducts).map(([cat, prods]) => (
@@ -447,16 +442,15 @@ export default function Shop({ products, onAddToCart }) {
               {activeCategory === 'Todas' && !search && (
                 <div className="flex items-center gap-4 mb-6">
                   <div>
-                    <h2 className="text-xl font-bold text-[#18181B] flex items-center gap-2">
-                      <span>{CATEGORY_META[cat]?.emoji ?? '•'}</span>
+                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
                       <span>{cat}</span>
                     </h2>
-                    <p className="text-xs text-[#6B6B6B] mt-0.5">{prods.length} productos</p>
+                    <p className="text-xs text-[#a1a1aa] mt-0.5">{prods.length} productos</p>
                   </div>
-                  <div className="flex-1 h-px bg-black/5" />
+                  <div className="flex-1 h-px bg-white/5" />
                   <button
                     onClick={() => setActiveCategory(cat)}
-                    className="text-xs text-[#C2913A] font-semibold flex items-center gap-1 hover:gap-2 transition-all"
+                    className="text-xs text-[#39a935] font-semibold flex items-center gap-1 hover:gap-2 transition-all"
                   >
                     Ver todos <ArrowRight size={12} />
                   </button>

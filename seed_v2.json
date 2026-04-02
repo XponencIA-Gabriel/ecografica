@@ -33,9 +33,24 @@
       "nombre": "TEXTIL & MERCHANDISING",
       "slug": "textil---merchandising",
       "tipo": "simple"
+    },
+    {
+      "id": 6,
+      "nombre": "TEST MERCADO PAGO",
+      "slug": "test-mercado-pago",
+      "tipo": "simple"
     }
   ],
   "productos": [
+    {
+      "categoria_id": 6,
+      "nombre": "🧪 Producto de Prueba MP ($100 ARS)",
+      "precio_usd": 0.062,
+      "tiempo_entrega": "Inmediato",
+      "demanda": 1,
+      "especificaciones": "Producto de prueba para testing de MercadoPago. No es un producto real.",
+      "activo": 1
+    },
     {
       "categoria_id": 1,
       "nombre": "Tarjetas de presentación",
