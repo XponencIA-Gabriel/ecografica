@@ -8,31 +8,88 @@ import Budget from './pages/Budget'
 import { CheckoutPage, PaymentResultPage } from './pages/Checkout'
 
 // ─── NAVBAR ────────────────────────────────────────────────────────────────────
-const Navbar = ({ cartCount, onOpenCart }) => (
-  <nav className="fixed top-0 w-full z-50 bg-[#FCFBF8]/90 backdrop-blur-md border-b border-black/5">
-    <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-      <Link to="/" className="flex items-center">
-        <img src="/assets/logo.svg?v=3" alt="Ecográfica Logo" className="h-[42px]" />
-      </Link>
-      <div className="hidden md:flex items-center gap-8 text-sm text-[#18181B]">
-        <Link to="/productos" className="hover:opacity-60 transition-opacity">Productos</Link>
-        <Link to="/#como-funciona" className="hover:opacity-60 transition-opacity">Cómo funciona</Link>
-        <Link to="/#gremio" className="hover:opacity-60 transition-opacity">Gremio</Link>
-        <Link to="/#faq" className="hover:opacity-60 transition-opacity">FAQ</Link>
+const Navbar = ({ cartCount, onOpenCart }) => {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const categories = [
+    { name: 'Gráfica Digital', sub: ['Etiquetas', 'Folletos', 'Otros', 'Stickers', 'Tarjetas'] },
+    { name: 'Equipos e insumos' },
+    { name: 'Maquinas' },
+    { name: 'Publicidad' }
+  ];
+
+  return (
+    <nav className="fixed top-0 w-full z-50 bg-[#FCFBF8]/90 backdrop-blur-md border-b border-black/5">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <Link to="/" className="flex items-center">
+          <img src="/assets/logo.svg?v=3" alt="Ecográfica Logo" className="h-[42px]" />
+        </Link>
+        <div className="hidden md:flex items-center gap-8 text-sm text-[#18181B]">
+          <div 
+            className="relative h-full flex items-center"
+            onMouseEnter={() => setIsDropdownOpen(true)}
+            onMouseLeave={() => setIsDropdownOpen(false)}
+          >
+            <Link 
+              to="/productos" 
+              className="hover:opacity-60 transition-opacity flex items-center gap-1 py-4"
+            >
+              Tienda <ChevronDown size={14} className={`transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
+            </Link>
+            
+            <AnimatePresence>
+              {isDropdownOpen && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  className="absolute top-full left-0 w-64 bg-white border border-black/10 shadow-xl rounded-b-2xl py-4 z-[60]"
+                >
+                  {categories.map((cat, i) => (
+                    <div key={i} className="group px-4">
+                      <Link 
+                        to={`/productos?category=${encodeURIComponent(cat.name)}`}
+                        className="block py-2 text-sm font-bold hover:text-[#39a935] transition-colors flex items-center justify-between"
+                      >
+                        {cat.name}
+                        {cat.sub && <ChevronDown size={12} className="-rotate-90 text-[#18181B]/20 group-hover:text-[#39a935]" />}
+                      </Link>
+                      {cat.sub && (
+                        <div className="pl-4 pb-2 space-y-1 hidden group-hover:block">
+                          {cat.sub.map((sub, j) => (
+                            <Link 
+                              key={j}
+                              to={`/productos?category=${encodeURIComponent(cat.name)}&sub=${encodeURIComponent(sub)}`}
+                              className="block py-1 text-xs text-[#6B6B6B] hover:text-[#39a935] border-l border-black/5 pl-3 transition-colors"
+                            >
+                              {sub}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <Link to="/#como-funciona" className="hover:opacity-60 transition-opacity">Cómo funciona</Link>
+          <Link to="/#gremio" className="hover:opacity-60 transition-opacity">Gremio</Link>
+          <Link to="/#faq" className="hover:opacity-60 transition-opacity">FAQ</Link>
+        </div>
+        <div className="flex items-center gap-3">
+          <button onClick={onOpenCart} className="relative p-2 hover:opacity-70 transition-opacity">
+            <ShoppingCart size={20} />
+            {cartCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 bg-[#39a935] text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-bold">
+                {cartCount}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
-      <div className="flex items-center gap-3">
-        <button onClick={onOpenCart} className="relative p-2 hover:opacity-70 transition-opacity">
-          <ShoppingCart size={20} />
-          {cartCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 bg-[#39a935] text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-bold">
-              {cartCount}
-            </span>
-          )}
-        </button>
-      </div>
-    </div>
-  </nav>
-)
+    </nav>
+  );
+}
 
 // ─── ANIMATION WRAPPER ─────────────────────────────────────────────────────────
 const FadeIn = ({ children, delay = 0, className = "" }) => (

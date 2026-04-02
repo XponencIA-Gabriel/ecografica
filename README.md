@@ -87,7 +87,7 @@ Cada pedido en el sistema transiciona por los siguientes estados definidos en el
 
 ## 🛠️ Stack Tecnológico
 
-- **Frontend**: Vite + React 18 (Estética premium Dark Mode con acentos verdes Ecográfica).
+- **Frontend**: Vite + React 18 (Estética premium Light Mode con acentos verdes Ecográfica).
 - **Backend**: Node.js + Express (ESM).
 - **Base de Datos**: PostgreSQL (Relacional robusto).
 - **Pre-procesado**: Scripts en Node.js para limpieza de Excel (`scripts/`).
