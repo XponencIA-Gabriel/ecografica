@@ -280,6 +280,61 @@ async function nextOPNumero() {
 function today() { return new Date().toISOString().split('T')[0]; }
 function nowTime() { return new Date().toTimeString().slice(0, 5); }
 
+// ── DEBUG SEED ENDPOINT ──
+app.get('/api/seed', async (req, res) => {
+  try {
+    const xlsPath = path.join(__dirname, 'catalogo ecografica.xlsx');
+    if (!fs.existsSync(xlsPath)) return res.json({ error: 'File not found at ' + xlsPath });
+    
+    const fileData = fs.readFileSync(xlsPath);
+    const workbook = XLSX.read(fileData, { type: 'buffer' });
+    const sheet = workbook.Sheets['Lista de Precios'];
+    if (!sheet) return res.json({ error: 'Lista de Precios sheet not found' });
+    
+    const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+    let currentCategoryId = null;
+    let inserted = 0;
+    
+    // Clear first to avoid duplicates in manual trigger
+    await run('DELETE FROM items_catalogo');
+    await run('DELETE FROM productos');
+    await run('DELETE FROM categorias_producto');
+
+    for (const row of data) {
+      const colA = row[0] ? row[0].toString().trim() : '';
+      if (colA.includes('📌')) {
+        const catName = colA.replace('📌', '').trim();
+        const catRes = await run(
+          'INSERT INTO categorias_producto (nombre) VALUES ($1) ON CONFLICT (nombre) DO UPDATE SET nombre=EXCLUDED.nombre RETURNING id',
+          [catName]
+        );
+        currentCategoryId = catRes.rows[0].id;
+        continue;
+      }
+
+      if (colA && row[1] && !isNaN(parseFloat(row[1])) && currentCategoryId) {
+        const name = colA; 
+        const price = parseFloat(row[1]);
+        const isPack = name.toLowerCase().includes('pack') || name.toLowerCase().includes('kit') || name.toLowerCase().includes('promo');
+        const formatStr = isPack ? 'Pack' : 'Individual';
+
+        const prodRes = await run(
+          'INSERT INTO productos (categoria_id, nombre) VALUES ($1, $2) RETURNING id',
+          [currentCategoryId, name]
+        );
+        await run(
+          'INSERT INTO items_catalogo (producto_id, formato, precio) VALUES ($1, $2, $3)',
+          [prodRes.rows[0].id, formatStr, price]
+        );
+        inserted++;
+      }
+    }
+    res.json({ ok: true, inserted });
+  } catch (err) {
+    res.json({ error: err.message, stack: err.stack });
+  }
+});
+
 // ── API Router ──
 app.all('/api', async (req, res) => {
   const action = req.query.action;
