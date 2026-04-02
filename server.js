@@ -213,7 +213,8 @@ async function initDB() {
     if (fs.existsSync(xlsPath)) {
       console.log('📦 Catálogo vacío — importando desde Excel automáticamente...');
       try {
-        const workbook = XLSX.readFile(xlsPath);
+        const fileData = fs.readFileSync(xlsPath);
+        const workbook = XLSX.read(fileData, { type: 'buffer' });
         const sheet = workbook.Sheets['Lista de Precios'];
         if (sheet) {
           const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
