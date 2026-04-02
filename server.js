@@ -208,35 +208,51 @@ async function initDB() {
 
   // ── Auto-seed catálogo desde Excel si la tabla productos está vacía ──
   const prodCount = await queryOne('SELECT COUNT(*) as c FROM productos');
+  console.log(`[seed] Productos en DB: ${prodCount.c}`);
   if (parseInt(prodCount.c) === 0) {
     const xlsPath = path.join(__dirname, 'catalogo ecografica.xlsx');
+    console.log(`[seed] Buscando Excel en: ${xlsPath}`);
     if (fs.existsSync(xlsPath)) {
       console.log('📦 Catálogo vacío — importando desde Excel automáticamente...');
       try {
         const fileData = fs.readFileSync(xlsPath);
         const workbook = XLSX.read(fileData, { type: 'buffer' });
-        const sheet = workbook.Sheets['Lista de Precios'];
+        console.log(`[seed] Hojas encontradas: ${workbook.SheetNames.join(', ')}`);
+        // Buscar hoja tolerando variaciones de nombre
+        const sheetName = workbook.SheetNames.find(n =>
+          n.toLowerCase().includes('precio') || n.toLowerCase().includes('lista')
+        ) || workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        console.log(`[seed] Usando hoja: "${sheetName}"`);
         if (sheet) {
           const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+          console.log(`[seed] Total filas leídas: ${data.length}`);
           let currentCategoryId = null;
+          let currentCategoryName = '';
           let inserted = 0;
+          let categories = 0;
 
           for (const row of data) {
             const colA = row[0] ? row[0].toString().trim() : '';
-            
-            // Categoría (líneas con 📌)
-            if (colA.includes('📌')) {
-              const catName = colA.replace('📌', '').trim();
+            if (!colA) continue;
+
+            // Detectar categoría: líneas con 📌 (codepoint U+1F4CC) o que empiecen con emoji de pin
+            const isCategory = colA.includes('\u{1F4CC}') || colA.includes('📌');
+            if (isCategory) {
+              const catName = colA.replace(/📌/gu, '').replace(/\u{1F4CC}/gu, '').trim();
+              console.log(`[seed] Categoría detectada: "${catName}"`);
               const catRes = await run(
                 'INSERT INTO categorias_producto (nombre) VALUES ($1) ON CONFLICT (nombre) DO UPDATE SET nombre=EXCLUDED.nombre RETURNING id',
                 [catName]
               );
               currentCategoryId = catRes.rows[0].id;
+              currentCategoryName = catName;
+              categories++;
               continue;
             }
 
             // Producto válido: nombre en colA, precio numérico en colB
-            if (colA && row[1] && !isNaN(parseFloat(row[1])) && currentCategoryId) {
+            if (colA && row[1] != null && !isNaN(parseFloat(row[1])) && currentCategoryId) {
               const name = colA;
               const price = parseFloat(row[1]);
               const isPack = name.toLowerCase().includes('pack') || name.toLowerCase().includes('kit') || name.toLowerCase().includes('promo');
@@ -253,12 +269,22 @@ async function initDB() {
               inserted++;
             }
           }
-          console.log(`✅ Catálogo importado: ${inserted} productos insertados en la DB`);
+          console.log(`✅ Catálogo importado: ${categories} categorías, ${inserted} productos insertados en la DB`);
+          if (inserted === 0) {
+            console.warn('[seed] ⚠️ Se leyó el Excel pero NO se insertó ningún producto. Revisá si las filas de categoría tienen el emoji 📌 y si las filas de producto tienen precio numérico en la columna B.');
+          }
+        } else {
+          console.error(`[seed] ❌ Hoja no encontrada. Hojas disponibles: ${workbook.SheetNames.join(', ')}`);
         }
       } catch (xlsErr) {
-        console.error('⚠️ Error importando catálogo Excel:', xlsErr.message);
+        console.error('❌ Error importando catálogo Excel:', xlsErr.message);
+        console.error(xlsErr.stack);
       }
+    } else {
+      console.warn(`[seed] ⚠️ Archivo Excel NO encontrado en: ${xlsPath}. Las tablas de productos quedarán vacías.`);
     }
+  } else {
+    console.log('[seed] Catálogo ya poblado, saltando importación.');
   }
 }
 
@@ -280,20 +306,29 @@ async function nextOPNumero() {
 function today() { return new Date().toISOString().split('T')[0]; }
 function nowTime() { return new Date().toTimeString().slice(0, 5); }
 
-// ── DEBUG SEED ENDPOINT ──
+// ── DEBUG SEED ENDPOINT (fuerza re-importación del catálogo) ──
 app.get('/api/seed', async (req, res) => {
   try {
     const xlsPath = path.join(__dirname, 'catalogo ecografica.xlsx');
-    if (!fs.existsSync(xlsPath)) return res.json({ error: 'File not found at ' + xlsPath });
+    const fileExists = fs.existsSync(xlsPath);
+    if (!fileExists) return res.json({ error: 'Excel no encontrado en: ' + xlsPath });
     
     const fileData = fs.readFileSync(xlsPath);
     const workbook = XLSX.read(fileData, { type: 'buffer' });
-    const sheet = workbook.Sheets['Lista de Precios'];
-    if (!sheet) return res.json({ error: 'Lista de Precios sheet not found' });
+    const sheetNames = workbook.SheetNames;
+
+    // Buscar hoja tolerando variaciones de nombre
+    const sheetName = sheetNames.find(n =>
+      n.toLowerCase().includes('precio') || n.toLowerCase().includes('lista')
+    ) || sheetNames[0];
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet) return res.json({ error: 'No se encontró hoja válida', sheets: sheetNames });
     
     const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
     let currentCategoryId = null;
     let inserted = 0;
+    let categories = 0;
+    const preview = []; // primeras 10 filas para diagnóstico
     
     // Clear first to avoid duplicates in manual trigger
     await run('DELETE FROM items_catalogo');
@@ -302,17 +337,22 @@ app.get('/api/seed', async (req, res) => {
 
     for (const row of data) {
       const colA = row[0] ? row[0].toString().trim() : '';
-      if (colA.includes('📌')) {
-        const catName = colA.replace('📌', '').trim();
+      if (!colA) continue;
+      if (preview.length < 10) preview.push({ colA, colB: row[1] });
+
+      const isCategory = colA.includes('\u{1F4CC}') || colA.includes('📌');
+      if (isCategory) {
+        const catName = colA.replace(/📌/gu, '').replace(/\u{1F4CC}/gu, '').trim();
         const catRes = await run(
           'INSERT INTO categorias_producto (nombre) VALUES ($1) ON CONFLICT (nombre) DO UPDATE SET nombre=EXCLUDED.nombre RETURNING id',
           [catName]
         );
         currentCategoryId = catRes.rows[0].id;
+        categories++;
         continue;
       }
 
-      if (colA && row[1] && !isNaN(parseFloat(row[1])) && currentCategoryId) {
+      if (colA && row[1] != null && !isNaN(parseFloat(row[1])) && currentCategoryId) {
         const name = colA; 
         const price = parseFloat(row[1]);
         const isPack = name.toLowerCase().includes('pack') || name.toLowerCase().includes('kit') || name.toLowerCase().includes('promo');
@@ -329,7 +369,7 @@ app.get('/api/seed', async (req, res) => {
         inserted++;
       }
     }
-    res.json({ ok: true, inserted });
+    res.json({ ok: true, sheetUsed: sheetName, allSheets: sheetNames, totalRows: data.length, categories, inserted, preview });
   } catch (err) {
     res.json({ error: err.message, stack: err.stack });
   }
