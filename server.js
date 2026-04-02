@@ -286,6 +286,7 @@ app.all('/api', async (req, res) => {
 
   // Public actions
   if (action === 'login') return handleLogin(req, res);
+  if (action === 'catalogo_get') return handleCatalogoGet(req, res);
 
   // Auth required
   if (!requireAuth(req, res)) return;
