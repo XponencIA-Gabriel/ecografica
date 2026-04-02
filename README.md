@@ -1,74 +1,107 @@
-# 🖨️ Ecográfica — Gráfica Pro (v2)
+# 🖨️ Gráfica Pro — Sistema de Gestión Integral (v2)
 
-> **Mini ERP + E-commerce + Sincronización de Precios Real-Time** para [Ecográfica](http://www.ecografica.com.ar). Un sistema integral que unifica la gestión de imprenta con una experiencia de usuario premium tipo SPA.
+> **"Transformar una imprenta artesanal con procesos manuales en un negocio organizado, escalable y automatizado."**
 
----
-
-## 🚀 Transformación v2 (Abril 2026)
-
-El proyecto ha evolucionado de un prototipo estático a un sistema robusto con backend centralizado y base de datos relacional.
-
-### 💎 Características Principales:
-1.  **Esquema de Base de Datos v2**: Catálogo optimizado con 5 tablas core (`categorias_producto`, `productos`, `configuracion`, `clientes`, `ordenes_pedido`).
-2.  **Precios Dinámicos en USD**: Los productos se gestionan en **Dólares (USD)** para proteger la rentabilidad contra la inflación.
-3.  **Dólar Blue en Tiempo Real**: Sincronización automática con `dolarapi.com` cada vez que el servidor arranca.
-4.  **Fórmula de Éxito**: Los precios públicos en ARS se calculan al vuelo:
-    `Precio ARS = (Precio USD × Dólar Blue) × (1 + % Margen)`
-5.  **Redondeo Inteligente**: Los precios finales se redondean automáticamente a la decena más cercana (ej: $1564 -> $1560) para una estética profesional.
-6.  **Panel de Control (ERP)**: Gestión completa de caja (ingresos/egresos), personal, stock, y órdenes de producción en `/caja`.
+Bienvenido al repositorio central de **Ecográfica**. Este sistema (Gráfica Pro v2) es el motor que unifica la gestión interna (ERP), la atención al cliente inteligente y la experiencia de e-commerce premium.
 
 ---
 
-## 🏗️ Arquitectura Técnica
+## 🎯 Visión del Proyecto (Legacy Integration)
 
--   **Frontend**: React 18 + Vite (SPA)
--   **Backend**: Node.js + Express
--   **Base de Datos**: PostgreSQL
--   **Sincronización**: DolarAPI.com (Blue Venta)
--   **Hosting**: Render (Web Service + Managed PostgreSQL)
+Nuestra misión es eliminar la fricción operativa mediante la automatización. 
+
+### Objetivos principales:
+1.  **Automatizar tareas administrativas**: Unificar pedidos de mostrador, web y WhatsApp en un solo flujo.
+2.  **Precios Dinámicos**: Eliminar los precios "a ojo" mediante una base USD sincronizada con el mercado real.
+3.  **Comunicación Proactiva**: Notificaciones automáticas de cambio de estado (`Producción → Listo → Entregado`).
+4.  **Métricas en Tiempo Real**: Visibilidad total del flujo de caja y desempeño del negocio.
 
 ---
 
-## 🗄️ Estructura del Proyecto
+## 🏗️ Arquitectura de Canales (v2 Engine)
+
+El sistema centraliza múltiples entradas en una sola Base de Datos PostgreSQL:
 
 ```text
-/dist             # Assets compilados del frontend
-/scripts          # Herramientas de migración y seeding
-  - migrate_v2.js # Extrae datos del Excel y los convierte a USD v2
-/legacy           # Documentación original y backups del sistema
-server.js         # Servidor central (API + ERP + DB)
-seed_v2.json      # Semilla inicial para poblar la DB v2
-render.yaml       # Configuración Infrastructure-as-Code para Render
+🌐 Web (SPA)  ──┐
+📱 WhatsApp IA ──┼───> [ DB v2 CORE ] ───> [ PANEL ERP / CAJA ]
+🏪 Mostrador   ──┘           │                │
+                             └───────────────> [ PRODUCCIÓN & AVISOS ]
 ```
 
 ---
 
-## 📋 Gestión del Catálogo
+## 📦 Los 12 Módulos del Sistema (Roadmap & Status)
 
-### Cómo actualizar precios:
-1.  **Dólar**: El sistema se sincroniza automáticamente. Para forzar una actualización manual, accede a `/api/sync_dolar`.
-2.  **Margen de Ganancia**: Se puede ajustar directamente en la tabla `configuracion` de la base de datos (por defecto: 15%).
-3.  **Productos**: Los productos se cargan inicialmente desde `catalogo ecografica.xlsx` (Hoja: *Catálogo Completo*). Para re-sembrar la base de datos desde el archivo de semillas, usa el endpoint `/api/seed`.
-
----
-
-## 🛠️ Desarrollo Local
-
-1.  **Dependencias**: `npm install`
-2.  **Base de Datos**: Requiere PostgreSQL corriendo con una DB llamada `grafica_pro`.
-3.  **Variables de Entorno**: Configurar `DATABASE_URL` y `SESSION_SECRET` si es necesario.
-4.  **Ejecución**: `npm start` (Corre la API en el puerto 3001).
-5.  **Frontend**: `npm run dev` (Vite en el 5173 para desarrollo).
-
----
-
-## ☁️ Despliegue en Render
-
-El sistema está configurado mediante `render.yaml` para un despliegue "Zero Config":
-1.  Subir cambios a GitHub.
-2.  Render detectará el cambio y levantará el **Web Service** y la **Base de Datos PostgreSQL**.
-3.  La base de datos se poblará automáticamente en el primer inicio usando `seed_v2.json`.
+| # | Módulo | Descripción | Estado |
+|---|--------|-------------|--------|
+| 1 | **🛒 E-Commerce SPA** | Experiencia premium con Brandglow aesthetic. | ✅ Operativo (v2) |
+| 2 | **📋 Sistema de Pedidos** | Generación de OPs automáticas y seguimiento. | ✅ Operativo (v2) |
+| 3 | **👥 CRM / Clientes** | Historial completo y perfiles de cliente/empresa. | ✅ Operativo (v2) |
+| 4 | **💬 WhatsApp IA** | Agente ChatGPT para cotizar e informar estados. | 🏗️ En Planeación |
+| 5 | **💰 Precios Dinámicos** | Sincronización Real-Time con Dolar Blue. | ✅ Operativo (v2) |
+| 6 | **💵 Gestión de Caja** | Control de ingresos, egresos y cierres de turno. | ✅ Operativo (v2) |
+| 7 | **📊 Dashboards** | Métricas de ventas, rentabilidad y tiempos. | 🏗️ En Desarrollo |
+| 8 | **📦 Inventario** | Alertas de stock bajo de sustratos e insumos. | ⚠️ Básico |
+| 9 | **🏪 Panel de Mostrador** | Carga rápida (<3 clicks) de pedidos presenciales. | ✅ Operativo (v1.5) |
+| 10| **⚙️ Procesos** | Estandarización de gramajes, sustratos y terminaciones. | ✅ Implementado |
+| 11| **✉️ Automatización Mail** | Envío de comprobantes y notificaciones por correo. | 🏗️ Pendiente |
+| 12| **🔧 Avisos de Gastos** | Recordatorios automáticos de vencimientos externos. | ⚠️ Básico |
 
 ---
 
-*Desarrollado por GH Desarrollo*
+## 💰 Modelo de Precios v2 (USD-Based)
+
+Para proteger la rentabilidad, el catálogo se gestiona en **USD** y se convierte dinámicamente a **ARS**.
+
+### Fórmula Dinámica:
+`ARS = (Precio_USD × Cotización_Blue) × (1 + %_Margen)`
+
+- **Sincronización**: El servidor consulta `dolarapi.com` al iniciar y permite actualización manual vía `/api/sync_dolar`.
+- **Redondeo Profesional**: Los precios finales se redondean a la decena más cercana (ej: $1564 -> $1560).
+- **Consistencia Total**: El mismo precio figura en la Web, el ERP y WhatsApp.
+
+---
+
+## 🗄️ Esquema de Base de Datos (v2)
+
+El sistema migró a un esquema relacional optimizado:
+- **`configuracion`**: Dólar Blue actual, Margen de ganancia, Config. global.
+- **`categorias_producto`**: Clasificación del catálogo (Gráfica Digital, Cartelería, etc.).
+- **`productos`**: Catálogo base con `precio_usd`, `demanda` y `especificaciones`.
+- **`clientes`**: CRM extendido con WhatsApp y razón social.
+- **`ordenes_pedido`**: Tabla puente para pedidos e-commerce.
+
+---
+
+## 🔄 Flujo de Producción y Estados
+
+Cada pedido en el sistema transiciona por los siguientes estados definidos en el legacy:
+1.  **Recibido**: Pedido nuevo sin procesar.
+2.  **En Revisión**: Archivos verificados por el diseñador.
+3.  **En Producción**: En proceso de impresión/terminación.
+4.  **Listo**: Pedido terminado aguardando entrega.
+5.  **Entregado / Enviado**: Finalización del ciclo.
+
+---
+
+## 🛠️ Stack Tecnológico
+
+- **Frontend**: Vite + React 18 (Estética premium Brandglow).
+- **Backend**: Node.js + Express (ESM).
+- **Base de Datos**: PostgreSQL (Relacional robusto).
+- **Pre-procesado**: Scripts en Node.js para limpieza de Excel (`scripts/`).
+
+---
+
+## 🚀 Cómo Empezar (Despliegue)
+
+El proyecto está diseñado para desplegarse en **Render** (Web Service + Managed Postgres) mediante el archivo `render.yaml`. 
+
+### Pasos Iniciales:
+1.  **DB Inicial**: El sistema utiliza `seed_v2.json` (extraído del Excel original) para poblar las 5 tablas del catálogo automáticamente si el sistema detecta que está vacío.
+2.  **Despliegue**: Solo conecta tu repositorio a Render y las variables de entorno/DB se configurarán automáticamente.
+
+---
+
+*Desarrollado para Ecográfica — Modernizando la industria gráfica.*
