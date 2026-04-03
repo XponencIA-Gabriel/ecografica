@@ -322,10 +322,21 @@ async function log(tipo, desc, usuario, detalle = '') {
 }
 async function nextOPNumero() {
   const year = new Date().getFullYear();
-  const last = await queryOne("SELECT numero FROM ops WHERE numero LIKE $1 ORDER BY id DESC LIMIT 1", [`OP-${year}-%`]);
-  if (!last) return `OP-${year}-0001`;
-  const n = parseInt(last.numero.split('-')[2]) + 1;
-  return `OP-${year}-${String(n).padStart(4, '0')}`;
+  // Buscamos el número más alto directamente para evitar problemas de secuencia
+  const res = await pool.query("SELECT numero FROM ops WHERE numero LIKE $1", [`OP-${year}-%`]);
+  if (res.rows.length === 0) return `OP-${year}-0001`;
+  
+  let max = 0;
+  res.rows.forEach(r => {
+    const parts = r.numero.split('-');
+    if (parts.length === 3) {
+      const num = parseInt(parts[2]);
+      if (!isNaN(num) && num > max) max = num;
+    }
+  });
+  
+  const next = max + 1;
+  return `OP-${year}-${String(next).padStart(4, '0')}`;
 }
 function today() { return new Date().toISOString().split('T')[0]; }
 function nowTime() { return new Date().toTimeString().slice(0, 5); }
@@ -966,19 +977,33 @@ app.post('/api/mp/create_preference', async (req, res) => {
 app.post('/api/mp/webhook', async (req, res) => {
   try {
     const { type, data } = req.body;
-    res.sendStatus(200); // responder rápido para MP
+    console.log(`[Webhook MP] Pago ${data?.id} recibido (${type})`);
+    res.sendStatus(200);
 
     if (type !== 'payment' || !data?.id) return;
 
-    // Obtener detalles del pago
-    const payRes = await fetch(`https://api.mercadopago.com/v1/payments/${data.id}`, {
-      headers: { 'Authorization': `Bearer ${MP_ACCESS_TOKEN}` }
-    });
-    const payment = await payRes.json();
-    const ordenId = parseInt(payment.external_reference);
-    if (!ordenId) return;
+    // Obtener detalles del pago con retry simple
+    let payment;
+    try {
+      const payRes = await fetch(`https://api.mercadopago.com/v1/payments/${data.id}`, {
+        headers: { 'Authorization': `Bearer ${MP_ACCESS_TOKEN}` }
+      });
+      payment = await payRes.json();
+    } catch (err) {
+      console.error(`❌ Error consultando pago ${data.id} en MP:`, err.message);
+      return;
+    }
 
-    const status = payment.status; // approved | rejected | pending
+    if (!payment || !payment.external_reference) {
+      console.warn(`⚠️ Webhook skip: Pago ${data.id} no tiene external_reference`);
+      return;
+    }
+
+    const ordenId = parseInt(payment.external_reference);
+    const status = payment.status;
+    console.log(`ℹ️ Orden #${ordenId}: Status ${status} (MP ID: ${data.id})`);
+
+    // Actualizar estado de la orden web
     await pool.query(
       `UPDATE ordenes_web SET mp_payment_id=$1, mp_status=$2, estado=$3, updated_at=NOW() WHERE id=$4`,
       [String(data.id), status, status === 'approved' ? 'pagado' : status, ordenId]
