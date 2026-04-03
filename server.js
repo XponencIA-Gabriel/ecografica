@@ -21,6 +21,7 @@ const PORT = process.env.PORT || 3001;
 
 // ── Middleware ──
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 // Serve Vite compiled assets from /dist
 app.use(express.static(path.join(__dirname, 'dist')));
 // Serve ERP at /caja
@@ -913,8 +914,20 @@ async function handleActividadGet(req, res) {
   if (tipo) { q += ` AND tipo = $${i++}`; params.push(tipo); }
   q += ' ORDER BY fecha DESC LIMIT 200';
   const rows = await query(q, params);
-  // Aliasear fecha a created_at para el frontend
-  const formatted = rows.map(r => ({ ...r, created_at: r.fecha, fecha_hora: r.fecha }));
+  
+  // Normalización estricta de fechas para evitar "Invalid Date" en el frontend
+  const formatted = rows.map(r => {
+    let dt = r.fecha;
+    if (typeof dt === 'string') dt = new Date(dt.replace(' ', 'T'));
+    const iso = (dt && dt instanceof Date && !isNaN(dt)) ? dt.toISOString() : new Date().toISOString();
+    
+    return { 
+      ...r, 
+      created_at: iso, 
+      fecha_hora: iso,
+      fecha: iso 
+    };
+  });
   res.json(formatted);
 }
 
@@ -925,6 +938,65 @@ async function handleActividadGet(req, res) {
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN || '';
 const MP_PUBLIC_KEY   = process.env.MP_PUBLIC_KEY   || '';
 const APP_BASE_URL    = process.env.APP_BASE_URL || 'https://ecografica.onrender.com';
+
+// ── Configuración pública (datos bancarios) ──
+app.get('/api/checkout/config', (req, res) => {
+  res.json({
+    bank: {
+      name: process.env.BANK_NAME || 'BANCO GALICIA',
+      holder: process.env.BANK_HOLDER || 'ECOGRAFICA S.H.',
+      cbu: process.env.BANK_CBU || '0070000000000000000000',
+      alias: process.env.BANK_ALIAS || 'ECO.GRAFICA.PAGO',
+    }
+  });
+});
+
+// ── Crear pedido por transferencia ──
+app.post('/api/checkout/transfer', async (req, res) => {
+  try {
+    const { items, cliente, total } = req.body;
+    if (!items || !items.length) return res.status(400).json({ error: 'Sin ítems' });
+
+    // 1. Guardar orden con estado 'transferencia'
+    const ordenRes = await pool.query(
+      `INSERT INTO ordenes_web (items, total_ars, cliente_nombre, cliente_email, cliente_telefono, mp_status, metodo_pago, estado)
+       VALUES ($1, $2, $3, $4, $5, 'transfer_pending', 'transferencia', 'pendiente') RETURNING id`,
+      [JSON.stringify(items), total || 0, cliente?.nombre || '', cliente?.email || '', cliente?.telefono || '']
+    );
+    const ordenId = ordenRes.rows[0].id;
+
+    // 2. Crear OP automáticamente (igual que el webhook pero sin registrar pago)
+    const descripcion = items.map(i => `${i.title} x${i.quantity}`).join(' | ');
+    let clienteId = null;
+    if (cliente?.nombre) {
+      const existeCliente = await pool.query('SELECT id FROM clientes WHERE nombre ILIKE $1 LIMIT 1', [cliente.nombre]);
+      if (existeCliente.rows.length > 0) {
+        clienteId = existeCliente.rows[0].id;
+      } else {
+        const newCliente = await pool.query(
+          'INSERT INTO clientes (nombre, tel, email, notas) VALUES ($1,$2,$3,$4) RETURNING id',
+          [cliente.nombre, cliente.telefono || null, cliente.email || null, 'Creado desde e-commerce (Transferencia)']
+        );
+        clienteId = newCliente.rows[0].id;
+      }
+    }
+
+    const numero = await nextOPNumero();
+    const opRes = await pool.query(
+      `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario)
+       VALUES ($1,'Presupuestado',$2,$3,$4,0,'transferencia',$5,$6,'ecommerce-web','system') RETURNING id`,
+      [numero, `[WEB-TR] ${descripcion}`, clienteId, total, items.reduce((s, i) => s + (i.quantity || 1), 0), `Pedido Web #${ordenId} (Esperando transferencia)`]
+    );
+    
+    await pool.query('UPDATE ordenes_web SET op_id=$1 WHERE id=$2', [opRes.rows[0].id, ordenId]);
+    await log('venta_web', `Pedido por transferencia #${ordenId} ($${total})`, 'ecommerce-web');
+
+    res.json({ ok: true, orden_id: ordenId, numero_op: numero });
+  } catch (e) {
+    console.error('Transfer order error:', e);
+    res.status(500).json({ error: e.message });
+  }
+});
 
 // ── Exponer public key al frontend ──
 app.get('/api/mp/config', (req, res) => {
@@ -1006,41 +1078,52 @@ app.post('/api/mp/create_preference', async (req, res) => {
 // ── Webhook de Mercado Pago (notificaciones IPN) ──
 app.post('/api/mp/webhook', async (req, res) => {
   try {
-    const { type, data } = req.body;
-    console.log(`[Webhook MP] Pago recibido - Tipo: ${type}, ID: ${data?.id}`);
+    // Mercado Pago puede enviar 'type' y 'data.id' o 'topic' e 'id' 
+    // Y pueden venir en el body (JSON o Form-encoded) o en los query parameters de la URL.
+    const type = req.body.type || req.body.topic || req.query.topic || req.query.type;
+    const dataId = req.body.data?.id || req.body.id || req.query.id || req.query['data.id'];
     
-    // Loguear el evento en la DB para auditoría inmediata
-    await log('debug_webhook', `Webhook recibido: ${type}`, 'system', JSON.stringify(req.body));
+    console.log(`[Webhook MP] Evento detectado - Tipo/Topic: ${type}, ID: ${dataId}`);
     
+    // Loguear el evento en la DB para auditoría inmediata (siempre, para debug)
+    const debugInfo = { body: req.body, query: req.query };
+    await log('webhook_raw', `Evento MP: ${type || 'unknown'}`, 'system', JSON.stringify(debugInfo));
+    
+    // Responder rápido a MP para evitar reintentos innecesarios
     res.sendStatus(200);
 
-    if (type !== 'payment' || !data?.id) return;
+    // Solo procesamos pagos
+    if (type !== 'payment' || !dataId) return;
 
     // Obtener detalles del pago con retry simple
     let payment;
     try {
-      const payRes = await fetch(`https://api.mercadopago.com/v1/payments/${data.id}`, {
+      const payRes = await fetch(`https://api.mercadopago.com/v1/payments/${dataId}`, {
         headers: { 'Authorization': `Bearer ${MP_ACCESS_TOKEN}` }
       });
       payment = await payRes.json();
     } catch (err) {
-      console.error(`❌ Error consultando pago ${data.id} en MP:`, err.message);
+      console.error(`❌ Error consultando pago ${dataId} en MP:`, err.message);
+      await log('webhook_error', `Error fetch pago ${dataId}: ${err.message}`, 'system');
       return;
     }
 
     if (!payment || !payment.external_reference) {
-      console.warn(`⚠️ Webhook skip: Pago ${data.id} no tiene external_reference`);
+      console.warn(`⚠️ Webhook skip: El pago ${dataId} no tiene external_reference o falló el fetch.`);
+      await log('webhook_warn', `Pago ${dataId} ignorado: falta external_reference`, 'system');
       return;
     }
 
     const ordenId = parseInt(payment.external_reference);
     const status = payment.status;
-    console.log(`ℹ️ Orden #${ordenId}: Status ${status} (MP ID: ${data.id})`);
+    console.log(`ℹ️ Orden #${ordenId}: Status ${status} (MP ID: ${dataId})`);
+    
+    await log('webhook_debug', `Procesando Orden #${ordenId}, Status: ${status}`, 'system');
 
     // Actualizar estado de la orden web
     await pool.query(
       `UPDATE ordenes_web SET mp_payment_id=$1, mp_status=$2, estado=$3, updated_at=NOW() WHERE id=$4`,
-      [String(data.id), status, status === 'approved' ? 'pagado' : status, ordenId]
+      [String(dataId), status, status === 'approved' ? 'pagado' : status, ordenId]
     );
 
     // Si el pago fue aprobado → crear OP en el ERP automáticamente
@@ -1089,7 +1172,7 @@ app.post('/api/mp/webhook', async (req, res) => {
           o.total_ars,
           o.total_ars,
           items.reduce((s, i) => s + (i.quantity || 1), 0),
-          `Pedido web #${ordenId} | Pago MP: ${data.id}`,
+          `Pedido web #${ordenId} | Pago MP: ${dataId}`,
           comision
         ]
       );
@@ -1107,7 +1190,7 @@ app.post('/api/mp/webhook', async (req, res) => {
 
       // Registrar en log de actividad
       await log('venta_web', `Venta web #${ordenId} → OP ${numero} ($${o.total_ars})`, 'ecommerce-web',
-        `Cliente: ${o.cliente_nombre || 'sin nombre'} | Pago MP: ${data.id}`);
+        `Cliente: ${o.cliente_nombre || 'sin nombre'} | Pago MP: ${dataId}`);
 
       console.log(`✅ Pago MP aprobado: OP ${numero} creada para orden web #${ordenId}`);
     }
@@ -1204,6 +1287,80 @@ app.get('/api/admin/simulate_webhook/:ordenId', async (req, res) => {
   }
 });
 
+// ── RECUPERACIÓN MASIVA DE WEBHOOKS PERDIDOS ──
+app.get('/api/admin/recover_mp', async (req, res) => {
+  try {
+    const ordRes = await pool.query("SELECT * FROM ordenes_web WHERE estado IN ('pendiente', 'pending') ORDER BY created_at ASC");
+    const ordenes = ordRes.rows;
+    let report = [];
+    
+    for (const o of ordenes) {
+      if (!o.id) continue;
+      
+      try {
+        const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/search?external_reference=${o.id}`, {
+          headers: { 'Authorization': `Bearer ${MP_ACCESS_TOKEN}` }
+        });
+        const mpData = await mpRes.json();
+        
+        if (mpData.results && mpData.results.length > 0) {
+          const pagoAprobado = mpData.results.find(p => p.status === 'approved');
+          
+          if (pagoAprobado) {
+            const ordenId = o.id;
+            const items = typeof o.items === 'string' ? JSON.parse(o.items) : o.items;
+            const descripcion = items.map(i => `${i.title} x${i.quantity}`).join(' | ');
+            
+            let clienteId = null;
+            if (o.cliente_nombre) {
+              const existeCliente = await pool.query('SELECT id FROM clientes WHERE nombre ILIKE $1 LIMIT 1', [o.cliente_nombre]);
+              if (existeCliente.rows.length > 0) { clienteId = existeCliente.rows[0].id; } 
+              else {
+                const newCliente = await pool.query(
+                  'INSERT INTO clientes (nombre, tel, email, notas) VALUES ($1,$2,$3,$4) RETURNING id',
+                  [o.cliente_nombre, o.cliente_telefono || null, o.cliente_email || null, 'Recuperado auto']
+                );
+                clienteId = newCliente.rows[0].id;
+              }
+            }
+
+            const numero = await nextOPNumero();
+            let comision = 0;
+            if (pagoAprobado.fee_details) comision = pagoAprobado.fee_details.reduce((sum, f) => sum + (f.amount || 0), 0);
+            else if (pagoAprobado.transaction_details?.net_received_amount) comision = o.total_ars - pagoAprobado.transaction_details.net_received_amount;
+
+            const opRes = await pool.query(
+              `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario, comision_mp)
+               VALUES ($1,'Recibido',$2,$3,$4,$5,'mp',$6,$7,'ecommerce-web','admin-recovery',$8) RETURNING id`,
+              [numero, `[REC] ${descripcion}`, clienteId, o.total_ars, o.total_ars, items.reduce((s, i) => s + (i.quantity || 1), 0), `Recuperación MP Automática`, comision]
+            );
+            const opId = opRes.rows[0].id;
+
+            await pool.query(
+              `INSERT INTO movimientos (fecha, hora, tipo, descripcion, monto, cliente_id, op_id, metodo_pago, usuario, comision_mp)
+               VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mp','admin-recovery',$7)`,
+              [today(), nowTime(), `[MP_REC] ${descripcion}`, o.total_ars, clienteId, opId, comision]
+            );
+
+            await pool.query("UPDATE ordenes_web SET op_id=$1, estado='pagado', mp_status='approved', mp_payment_id=$2, updated_at=NOW() WHERE id=$3", 
+              [opId, String(pagoAprobado.id), ordenId]);
+
+            await log('venta_web', `Venta web #${ordenId} (Recuperada) → OP ${numero}`, 'admin-recovery', 
+              `Cliente: ${o.cliente_nombre||'N/A'} | Pago MP: ${pagoAprobado.id}`);
+              
+            report.push(`Orden #${ordenId}: Recuperada como OP ${numero}`);
+          }
+        }
+      } catch (e) {
+        console.error(`Error procesando orden ${o.id}:`, e);
+      }
+    }
+    res.json({ procesadas: ordenes.length, recuperadas: report.length, detalle: report });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ── Migración: asegurar tabla ordenes_web existe ──
 app.get('/api/mp/migrate', async (req, res) => {
   try {
@@ -1212,6 +1369,7 @@ app.get('/api/mp/migrate', async (req, res) => {
       mp_preference_id TEXT,
       mp_payment_id TEXT,
       mp_status TEXT DEFAULT 'pending',
+      metodo_pago TEXT DEFAULT 'mercadopago',
       items JSONB NOT NULL DEFAULT '[]',
       total_ars REAL DEFAULT 0,
       cliente_nombre TEXT,
@@ -1223,6 +1381,8 @@ app.get('/api/mp/migrate', async (req, res) => {
       created_at TIMESTAMP DEFAULT NOW(),
       updated_at TIMESTAMP DEFAULT NOW()
     )`);
+    // Asegurar columna metodo_pago por si la tabla ya existe
+    try { await pool.query('ALTER TABLE ordenes_web ADD COLUMN metodo_pago TEXT DEFAULT \'mercadopago\''); } catch(e){}
     res.json({ ok: true, message: 'Tabla ordenes_web asegurada' });
   } catch (e) {
     res.status(500).json({ error: e.message });

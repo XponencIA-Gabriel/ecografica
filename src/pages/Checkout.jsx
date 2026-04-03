@@ -14,6 +14,9 @@ export function CheckoutPage({ cart, onClearCart }) {
   const [error, setError] = useState('');
   const [initPoint, setInitPoint] = useState('');
   const [isDemo, setIsDemo] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('mp'); // mp | transfer
+  const [bankConfig, setBankConfig] = useState(null);
+  const [transferOrderId, setTransferOrderId] = useState(null);
 
   const total = cart.reduce((s, i) => s + (i.price ?? 0) * i.quantity, 0);
   const hasUnpriced = cart.some(i => !i.price || i.price === 0);
@@ -23,6 +26,11 @@ export function CheckoutPage({ cart, onClearCart }) {
       .then(r => r.json())
       .then(setMpConfig)
       .catch(() => setMpConfig({ enabled: false, publicKey: '' }));
+    
+    fetch('/api/checkout/config')
+      .then(r => r.json())
+      .then(d => setBankConfig(d.bank))
+      .catch(() => {});
   }, []);
 
   const handleCheckout = async (e) => {
@@ -40,7 +48,8 @@ export function CheckoutPage({ cart, onClearCart }) {
     }));
 
     try {
-      const res = await fetch('/api/mp/create_preference', {
+      const endpoint = paymentMethod === 'mp' ? '/api/mp/create_preference' : '/api/checkout/transfer';
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items, cliente, total }),
@@ -56,6 +65,13 @@ export function CheckoutPage({ cart, onClearCart }) {
       if (data.error) {
         setError(data.error);
         setStep('form');
+        return;
+      }
+
+      if (paymentMethod === 'transfer') {
+        onClearCart?.();
+        setTransferOrderId(data.orden_id);
+        setStep('done');
         return;
       }
 
@@ -104,7 +120,53 @@ export function CheckoutPage({ cart, onClearCart }) {
             </motion.div>
           )}
 
-          {step === 'done' && isDemo && (
+          {step === 'done' && transferOrderId && (
+            <motion.div key="transfer" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-3xl p-10 border border-[#1a3d6e]/10 text-center max-w-2xl mx-auto shadow-xl">
+              <div className="w-20 h-20 bg-[#1a3d6e]/5 rounded-full flex items-center justify-center mx-auto mb-6">
+                <CheckCircle size={36} className="text-[#1a3d6e]" />
+              </div>
+              <h2 className="font-serif text-3xl font-bold text-[#18181B] mb-3">¡Pedido registrado!</h2>
+              <p className="text-[#6B6B6B] mb-8">Tu pedido <strong>#{transferOrderId}</strong> se guardó correctamente. Tu orden no se procesará hasta que hayamos recibido el importe en nuestra cuenta.</p>
+              
+              <div className="bg-[#FCFBF8] border border-black/5 rounded-2xl p-6 text-left mb-8">
+                <h3 className="font-bold text-[#18181B] mb-4 text-sm uppercase tracking-wider">Datos para la transferencia</h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between border-b border-black/5 pb-2">
+                    <span className="text-[#6B6B6B] text-sm">Banco:</span>
+                    <span className="text-[#18181B] font-semibold text-sm">{bankConfig?.name}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-black/5 pb-2">
+                    <span className="text-[#6B6B6B] text-sm">Titular:</span>
+                    <span className="text-[#18181B] font-semibold text-sm">{bankConfig?.holder}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-black/5 pb-2">
+                    <span className="text-[#6B6B6B] text-sm">CBU:</span>
+                    <span className="text-[#18181B] font-mono font-bold text-sm">{bankConfig?.cbu}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#6B6B6B] text-sm">Alias:</span>
+                    <span className="text-[#18181B] font-bold text-sm text-[#39a935]">{bankConfig?.alias}</span>
+                  </div>
+                </div>
+                <div className="mt-5 p-3 bg-[#1a3d6e]/5 rounded-xl text-[11px] text-[#1a3d6e]">
+                  💡 <strong>Importante:</strong> Usá el número de pedido <strong>#{transferOrderId}</strong> como referencia de pago.
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <a href={`https://wa.me/541121918502?text=${encodeURIComponent(`Hola! Acabo de realizar el pedido #${transferOrderId} por transferencia bancaria. Adjunto el comprobante.`)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="bg-[#25D366] text-white px-8 py-3.5 rounded-full font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                  <Phone size={18} /> Enviar comprobante
+                </a>
+                <Link to="/productos" className="bg-[#18181B] text-white px-8 py-3.5 rounded-full font-semibold hover:opacity-90 transition-opacity text-center">
+                  Seguir comprando
+                </Link>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 'done' && isDemo && !transferOrderId && (
             <motion.div key="demo" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-3xl p-10 border border-[#39a935]/20 text-center max-w-lg mx-auto shadow-xl">
               <div className="w-20 h-20 bg-[#39a935]/10 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Zap size={36} className="text-[#39a935]" />
@@ -151,6 +213,46 @@ export function CheckoutPage({ cart, onClearCart }) {
                   </div>
                 </div>
 
+                {/* ── Selección de Pago ── */}
+                <div className="bg-white rounded-3xl p-8 border border-black/5 shadow-sm">
+                  <h2 className="font-bold text-[#18181B] text-lg mb-6 flex items-center gap-3">
+                    <div className="w-8 h-8 bg-white text-[#18181B] rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                    Método de pago
+                  </h2>
+                  <div className="space-y-3">
+                    <label className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${paymentMethod === 'mp' ? 'border-[#39a935] bg-[#39a935]/5' : 'border-black/5 hover:border-black/10'}`}>
+                      <input type="radio" name="payment" className="hidden" checked={paymentMethod === 'mp'} onChange={() => setPaymentMethod('mp')} />
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'mp' ? 'border-[#39a935]' : 'border-[#6B6B6B]'}`}>
+                        {paymentMethod === 'mp' && <div className="w-2.5 h-2.5 bg-[#39a935] rounded-full" />}
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold text-[#18181B]">Pagar con Mercado Pago</p>
+                        <p className="text-[11px] text-[#6B6B6B]">Tarjetas, efectivo (Rapipago/Pagofácil) o saldo en cuenta.</p>
+                      </div>
+                      <img src="https://logotyp.us/files/mercadopago.svg" alt="MP" className="h-4 opacity-70" />
+                    </label>
+
+                    <label className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${paymentMethod === 'transfer' ? 'border-[#1a3d6e] bg-[#1a3d6e]/5' : 'border-black/5 hover:border-black/10'}`}>
+                      <input type="radio" name="payment" className="hidden" checked={paymentMethod === 'transfer'} onChange={() => setPaymentMethod('transfer')} />
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'transfer' ? 'border-[#1a3d6e]' : 'border-[#6B6B6B]'}`}>
+                        {paymentMethod === 'transfer' && <div className="w-2.5 h-2.5 bg-[#1a3d6e] rounded-full" />}
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold text-[#18181B]">Transferencia bancaria directa</p>
+                        <p className="text-[11px] text-[#6B6B6B]">Te daremos los datos del CBU al finalizar el pedido.</p>
+                      </div>
+                    </label>
+
+                    {paymentMethod === 'transfer' && (
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="p-4 bg-[#FCFBF8] border border-black/5 rounded-2xl">
+                         <p className="text-xs text-[#6B6B6B] leading-relaxed">
+                          Realizá tu pago directamente en nuestra cuenta bancaria. Por favor, usá el número del pedido como referencia de pago. Tu pedido no se procesará hasta que se haya recibido el importe en nuestra cuenta.
+                         </p>
+                      </motion.div>
+                    )}
+                  </div>
+                </div>
+
                 {/* Resumen mobile */}
                 <div className="md:hidden bg-white rounded-3xl p-6 border border-black/5 shadow-sm">
                   <h2 className="font-bold text-[#18181B] mb-4">Resumen</h2>
@@ -183,9 +285,9 @@ export function CheckoutPage({ cart, onClearCart }) {
                 )}
 
                 <button type="submit"
-                  className="w-full bg-white text-[#18181B] py-4 rounded-full font-bold text-base hover:opacity-80 transition-opacity flex items-center justify-center gap-3">
-                  <CreditCard size={20} />
-                  {mpConfig.enabled ? 'Pagar con Mercado Pago' : 'Confirmar pedido'}
+                  className={`w-full text-white py-4 rounded-full font-bold text-base hover:opacity-90 transition-opacity flex items-center justify-center gap-3 ${paymentMethod === 'mp' ? 'bg-[#39a935]' : 'bg-[#18181B]'}`}>
+                  {paymentMethod === 'mp' ? <CreditCard size={20} /> : <CheckCircle size={20} />}
+                  {paymentMethod === 'mp' ? (mpConfig.enabled ? 'Pagar con Mercado Pago' : 'Confirmar pedido') : 'Confirmar pedido por transferencia'}
                 </button>
 
                 <div className="flex items-center justify-center gap-2 text-xs text-[#6B6B6B]">
@@ -197,7 +299,7 @@ export function CheckoutPage({ cart, onClearCart }) {
               <div className="hidden md:block sticky top-28">
                 <div className="bg-white rounded-3xl p-8 border border-black/5 shadow-sm">
                   <h2 className="font-bold text-[#18181B] text-lg mb-6 flex items-center gap-3">
-                    <div className="w-8 h-8 bg-white text-[#18181B] rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                    <div className="w-8 h-8 bg-white text-[#18181B] rounded-full flex items-center justify-center text-sm font-bold">3</div>
                     Revisá tu pedido
                   </h2>
                   <div className="space-y-4">

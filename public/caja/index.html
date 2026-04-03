@@ -2924,11 +2924,15 @@ async function verHistorialCierres(){
 // ── LOG DE ACTIVIDAD ─────────────────────────────────
 const LOG_ICONS = {
   login:'🔑', op_nueva:'📋', op_edita:'✏️', op_estado:'🔄',
-  movimiento:'💵', cliente:'👥', login_fail:'⚠️'
+  movimiento:'💵', cliente:'👥', login_fail:'⚠️',
+  venta_web:'🌐', webhook_raw:'⚡', webhook_error:'❌',
+  webhook_debug:'🔍', debug:'🐞'
 };
 const LOG_COLORS = {
   login:'var(--grn)', op_nueva:'var(--blu)', op_edita:'var(--pur)',
-  op_estado:'var(--org)', movimiento:'var(--red)', cliente:'var(--ink2)'
+  op_estado:'var(--org)', movimiento:'var(--red)', cliente:'var(--ink2)',
+  venta_web:'var(--blu)', webhook_raw:'var(--pur)', webhook_error:'var(--red)',
+  webhook_debug:'var(--ink3)', debug:'var(--ink2)'
 };
 
 async function cargarLog(){
@@ -2955,14 +2959,26 @@ function renderLog(rows){
     </tr></thead>
     <tbody>${rows.map((r,i)=>{
       const uColor=getUserColor(r.usuario);
-      const icon=LOG_ICONS[r.tipo]||'•';
-      const color=LOG_COLORS[r.tipo]||'var(--ink3)';
+      const icon = LOG_ICONS[r.tipo] || '•';
+      const color = LOG_COLORS[r.tipo] || 'var(--ink3)';
       let rawDt = r.fecha_hora || r.created_at || r.fecha;
-      if (typeof rawDt === 'string' && !rawDt.includes('T')) rawDt = rawDt.replace(' ', 'T'); // fix non-ISO strings
-      const dt=new Date(rawDt);
-      const dtStr=isNaN(dt.getTime()) ? '—' : `${dt.toLocaleDateString('es-AR')} ${dt.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`;
-      return `<tr style="border-bottom:1px solid var(--brd);background:${i%2===0?'var(--bg)':'var(--s2)'}">
-        <td style="padding:7px 12px;color:var(--ink3);white-space:nowrap">${dtStr}</td>
+      let dt = new Date(rawDt);
+      
+      // Fallback robusto para strings de SQL ("YYYY-MM-DD HH:mm:ss")
+      if (isNaN(dt.getTime()) && typeof rawDt === 'string') {
+        dt = new Date(rawDt.replace(' ', 'T'));
+      }
+      
+      let dtStr = '—';
+      if (!isNaN(dt.getTime())) {
+        dtStr = `${dt.toLocaleDateString('es-AR')} ${dt.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}`;
+      } else if (typeof rawDt === 'string') {
+        // Último recurso: mostrar el string crudo si es legible o al menos no "Invalid Date"
+        dtStr = rawDt.split('.')[0] || rawDt; 
+      }
+
+      return `<tr style="border-bottom:1px solid var(--brd);background:${i % 2 === 0 ? 'var(--bg)' : 'var(--s2)'}">
+        <td style="padding:7px 12px;color:var(--ink3);white-space:nowrap;font-family:monospace">${dtStr}</td>
         <td style="padding:7px 12px">
           <span style="display:inline-flex;align-items:center;gap:5px">
             <span style="width:20px;height:20px;border-radius:50%;background:${uColor};display:inline-flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;font-weight:700">${(r.usuario||'?').charAt(0).toUpperCase()}</span>
