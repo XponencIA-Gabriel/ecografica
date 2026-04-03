@@ -176,6 +176,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
 .st-prod{background:var(--blu-l);color:var(--blu);border:1px solid #90b8e0}
 .st-listo{background:var(--grn-l);color:var(--grn);border:1px solid #90c8a8}
 .st-entregado{background:var(--s3);color:var(--ink3);border:1px solid var(--brd)}
+.st-recibido{background:var(--pur-l);color:var(--pur);border:1px solid #c090e0}
 .op-card-body{padding:12px 13px}
 .op-client{font-size:.84rem;font-weight:700;color:var(--ink);margin-bottom:4px}
 .op-desc{font-size:.75rem;color:var(--ink3);margin-bottom:8px;line-height:1.5}
@@ -485,7 +486,13 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
             <div id="fSecBase">
               <div class="g2">
                 <div class="fg"><label id="fDescLbl">Descripción del trabajo *</label><input type="text" id="fDesc" placeholder="ej: Volantes A5 color"></div>
-                <div class="fg"><label>Cliente</label><select id="fCliente"><option value="">Sin cliente</option><option value="1">Mostrador</option></select></div>
+                <div class="fg">
+                  <label style="display:flex; justify-content:space-between">
+                    Cliente 
+                    <a href="javascript:void(0)" onclick="abrirModalCliente(null)" style="font-size:0.75rem; color:var(--pri); font-weight:normal; text-decoration:none">➕ Crear Nuevo</a>
+                  </label>
+                  <select id="fCliente"><option value="">Sin cliente</option><option value="1">Mostrador</option></select>
+                </div>
               </div>
 
               <!-- Sección PEDIDO: opciones de imprenta + seña/total -->
@@ -687,6 +694,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
     </div>
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
       <button class="ftab active" onclick="filtrarOPs(this,'todos')">Todas</button>
+      <button class="ftab" onclick="filtrarOPs(this,'Recibido')" style="border-color:var(--pur);color:var(--pur)">🌐 Recibidas Web</button>
       <button class="ftab" onclick="filtrarOPs(this,'Presupuestado')">Presupuestadas</button>
       <button class="ftab" onclick="filtrarOPs(this,'En producción')">En producción</button>
       <button class="ftab" onclick="filtrarOPs(this,'Listo')">Listas</button>
@@ -1384,8 +1392,8 @@ function goPage(id,btn){
 
 // ── CAJA ─────────────────────────────────────────────
 const TCFG={pedido:{icon:'🛒',color:'var(--blu)',ing:true},cobro:{icon:'✅',color:'var(--grn)',ing:true},gasto:{icon:'💸',color:'var(--red)',ing:false},pago:{icon:'💳',color:'var(--red)',ing:false},pendiente:{icon:'⏳',color:'var(--org)',ing:false}};
-const MLBL={ef:'Efectivo',tr:'Transf.',mp:'MP/QR',db:'Débito',cr:'Crédito'};
-const MTAG={ef:'t-ef',tr:'t-tr',mp:'t-mp',db:'t-tc',cr:'t-tc'};
+const MLBL={ef:'Efectivo',tr:'Transf.',mp:'MP/QR',mercado_pago:'MP/QR',db:'Débito',cr:'Crédito'};
+const MTAG={ef:'t-ef',tr:'t-tr',mp:'t-mp',mercado_pago:'t-mp',db:'t-tc',cr:'t-tc'};
 
 function selTipo(btn){
   document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
@@ -1616,8 +1624,10 @@ function renderMovList(){
       <div style="min-width:0;flex:1">
         <div class="mdesc">${escH(m.descripcion)}${tag}${opTag}${provTag}${userBadge}</div>
         <div class="mmeta">${escH(meta)}</div>
+      <div class="mamt" style="color:${c.color}">
+        ${c.ing?'+':'−'}${fmt(m.monto)}
+        ${(m.comision_mp > 0 || m.metodo_pago === 'mp' || m.metodo_pago === 'mercado_pago') ? `<div style="font-size:0.6rem;color:var(--red);margin-top:-2px">Neto: ${fmt(parseFloat(m.monto||0) - parseFloat(m.comision_mp||0))}</div>` : ''}
       </div>
-      <div class="mamt" style="color:${c.color}">${c.ing?'+':'−'}${fmt(m.monto)}</div>
       <div class="macts">
         <button class="mbtn rec" onclick="verRecibo(${m.id})">🧾</button>
         ${m.tipo==='pendiente'&&!m.cobrado?`<button class="mbtn ok" onclick="cobrarMov(${m.id})">✓</button>`:''}
@@ -1635,23 +1645,34 @@ function getUserColor(username){
 }
 
 function renderResumen(data){
-  let ing=0,eg=0,pen=0,metodos={ef:0,tr:0,mp:0,db:0,cr:0};
+  let ing=0,eg=0,pen=0,mpComis=0,metodos={ef:0,tr:0,mp:0,db:0,cr:0};
   let cPed=0,sPed=0,cCob=0,sCob=0,cGas=0,sGas=0,cPag=0,sPag=0;
   (data.rows||[]).forEach(r=>{
     const m=parseFloat(r.total||0);
     if(['pedido','cobro'].includes(r.tipo)){ing+=m;if(r.tipo==='pedido'){cPed++;sPed+=m;}else{cCob++;sCob+=m;}}
     if(['gasto','pago'].includes(r.tipo)){eg+=m;if(r.tipo==='gasto'){cGas++;sGas+=m;}else{cPag++;sPag+=m;}}
     if(r.tipo==='pendiente')pen+=m;
-    if(r.metodo_pago&&metodos[r.metodo_pago]!==undefined&&['pedido','cobro'].includes(r.tipo))metodos[r.metodo_pago]+=m;
+    if(r.metodo_pago){
+      const mId = (r.metodo_pago === 'mercado_pago' || r.metodo_pago === 'mp' || r.metodo_pago === 'MP/QR') ? 'mp' : r.metodo_pago;
+      if(metodos[mId] !== undefined && ['pedido','cobro'].includes(r.tipo)) {
+        metodos[mId] += m;
+        if(mId==='mp') mpComis += parseFloat(r.total_comision||0);
+      }
+    }
   });
   const sal=ing-eg;
+  const mpBruto = metodos.mp;
+  const mpNeto  = mpBruto - mpComis;
+  console.log('[DEBUG] mpBruto:', mpBruto, 'mpComis:', mpComis, 'mpNeto:', mpNeto);
+
   document.getElementById('scIng').textContent=fmt(ing);document.getElementById('scEg').textContent=fmt(eg);
   document.getElementById('scPen').textContent=fmt(pen);document.getElementById('scSal').textContent=fmt(sal);
   const sh=document.getElementById('saldoHero');sh.textContent=fmt(sal);sh.className='bh-val '+(sal>=0?'pos':'neg');
   document.getElementById('msPed').textContent=`${cPed}·${fmt(sPed)}`;document.getElementById('msCob').textContent=`${cCob}·${fmt(sCob)}`;
   document.getElementById('msGas').textContent=`${cGas}·${fmt(sGas)}`;document.getElementById('msPag').textContent=`${cPag}·${fmt(sPag)}`;
   document.getElementById('msEf').textContent=fmt(metodos.ef);document.getElementById('msTr').textContent=fmt(metodos.tr);
-  document.getElementById('msMp').textContent=fmt(metodos.mp);document.getElementById('msTc').textContent=fmt(metodos.db+metodos.cr);
+  document.getElementById('msMp').innerHTML=`<span title="Bruto: ${fmt(mpBruto)} | Comis: ${fmt(mpComis)}">${fmt(mpNeto)}</span>`;
+  document.getElementById('msTc').textContent=fmt(metodos.db+metodos.cr);
   // Badge y botón de cierre
   const badge=document.getElementById('cierreBadge');
   const btn=document.getElementById('btnCierre');
@@ -1793,7 +1814,7 @@ async function cargarOPs(){const d=await api('ops_get',{estado:opFiltro});if(d){
 function filtrarOPs(btn,estado){document.querySelectorAll('#pageOps .ftab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');opFiltro=estado;cargarOPs();}
 async function cargarOpciones(){const d=await api('opciones_get',{});if(d){opciones=d;renderOpcionesImprenta();}}
 async function cargarCatalogo(){
-  const d=await api('catalogo_get',{});
+  const d=await api('catalogo_admin_get',{});
   if(d){
     catalogo=d;
     poblarSelectCatalogo();
@@ -1804,15 +1825,16 @@ function poblarSelectCatalogo() {
   // Agrupar por categoría
   const grupos = {};
   catalogo.forEach(p => {
-    if(!grupos[p.category]) grupos[p.category] = [];
-    grupos[p.category].push(p);
+    const cat = p.categoria_nombre || 'Sin categoría';
+    if(!grupos[cat]) grupos[cat] = [];
+    grupos[cat].push(p);
   });
   
   let html = `<option value="">Ingreso manual / Trabajo a medida</option>`;
   for (const [cat, prods] of Object.entries(grupos)) {
     html += `<optgroup label="📌 ${escH(cat)}">`;
     prods.forEach(p => {
-      html += `<option value="${escH(p.id)}">${escH(p.name)} - ${fmtD(p.price)}</option>`;
+      html += `<option value="${escH(p.id)}">${escH(p.nombre)} - ${fmtD(p.precio_ars)}</option>`;
     });
     html += `</optgroup>`;
   }
@@ -1868,12 +1890,12 @@ function aplicarReglasDropdowns(categoria, prefijo) {
 function seleccionarProductoRapido() {
   const op = document.getElementById('fProducto').value;
   if (!op) { aplicarReglasDropdowns('', 'f'); return; }
-  const prod = catalogo.find(p => p.id === op);
+  const prod = catalogo.find(p => p.id == op);
   if (prod) {
-    document.getElementById('fDesc').value = prod.name;
+    document.getElementById('fDesc').value = prod.nombre;
     const qty = parseFloat(document.getElementById('fCantidad').value) || 1;
-    document.getElementById('fMonto').value = Math.round(prod.price * qty * 100) / 100;
-    aplicarReglasDropdowns(prod.category, 'f');
+    document.getElementById('fMonto').value = Math.round(prod.precio_ars * qty * 100) / 100;
+    aplicarReglasDropdowns(prod.categoria_nombre, 'f');
     calcMovPedido();
   }
 }
@@ -1881,12 +1903,12 @@ function seleccionarProductoRapido() {
 function seleccionarProductoModal() {
   const op = document.getElementById('opProducto').value;
   if (!op) { aplicarReglasDropdowns('', 'op'); return; }
-  const prod = catalogo.find(p => p.id === op);
+  const prod = catalogo.find(p => p.id == op);
   if (prod) {
-    document.getElementById('opDesc').value = prod.name;
+    document.getElementById('opDesc').value = prod.nombre;
     const qty = parseFloat(document.getElementById('opCantidad').value) || 1;
-    document.getElementById('opPrecio').value = Math.round(prod.price * qty * 100) / 100;
-    aplicarReglasDropdowns(prod.category, 'op');
+    document.getElementById('opPrecio').value = Math.round(prod.precio_ars * qty * 100) / 100;
+    aplicarReglasDropdowns(prod.categoria_nombre, 'op');
     calcOP();
   }
 }
@@ -2042,7 +2064,7 @@ function renderOPs(){
   const hoy=new Date().toISOString().split('T')[0];
   let lista=ops.filter(op=>!q||op.numero?.toLowerCase().includes(q)||op.descripcion?.toLowerCase().includes(q)||op.cliente_nombre?.toLowerCase().includes(q));
   if(!lista.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">Sin órdenes de pedido</div>';return;}
-  const stMap={'Presupuestado':'st-presup','En producción':'st-prod','Listo':'st-listo','Entregado':'st-entregado'};
+  const stMap={'Presupuestado':'st-presup','En producción':'st-prod','Listo':'st-listo','Entregado':'st-entregado','Recibido':'st-recibido'};
   const urgIcon={normal:'',urgente:'🟡',muy_urgente:'🔴'};
   el.innerHTML=lista.map(op=>{
     const precio=parseFloat(op.precio||0);
@@ -2058,6 +2080,7 @@ function renderOPs(){
       op.forma_entrega==='envio'?'🚚 Envío':null,
     ].filter(Boolean);
     const urgBadge=op.urgencia&&op.urgencia!=='normal'?`<span class="badge-urgente">${urgIcon[op.urgencia]} ${op.urgencia==='urgente'?'Urgente':'¡Muy urgente!'}</span>`:'';
+    const webBadge=(op.creado_por==='ecommerce-web'||op.usuario==='ecommerce-web')?`<span class="tag" style="background:var(--pur);color:#fff;font-size:0.55rem;vertical-align:middle;margin-left:4px">🛒 E-COMMERCE</span>`:'';
 
     // Botones de estado — los que tienen WA muestran 📱 al pasar a ese estado
     const estadosBtns=['Presupuestado','En producción','Listo','Entregado'].map(st=>{
@@ -2078,7 +2101,7 @@ function renderOPs(){
 
     return `<div class="op-card${vencida?' op-vencida':''}${op.urgencia==='muy_urgente'?' op-urgente':''}${necesitaDiseño&&!diseñoHecho?' op-diseño-pend':''}">
       <div class="op-card-hdr">
-        <span class="op-num">${escH(op.numero)}${urgBadge}${vencida?'<span class="badge-urgente" style="background:#b00">Vencida</span>':''}</span>
+        <span class="op-num">${escH(op.numero)}${urgBadge}${vencida?'<span class="badge-urgente" style="background:#b00">Vencida</span>':''}${webBadge}</span>
         <span class="op-status ${stMap[op.estado]||''}">${escH(op.estado)}</span>
       </div>
       <div class="op-card-body">
@@ -2096,6 +2119,7 @@ function renderOPs(){
           ${cobrado>0?`<div class="op-seña" style="color:${pagoCompleto?'var(--grn)':'var(--org)'}">
             ${pagoCompleto?'✅':'💰'} Cobrado: ${fmt(cobrado)}${!pagoCompleto?` · <strong>Saldo: ${fmt(saldo)}</strong>`:''}
           </div>`:'<div class="op-seña" style="color:var(--ink3)">Sin cobros registrados</div>'}
+          ${op.comision_mp > 0 ? `<div style="font-size:0.68rem;color:var(--red);margin-top:2px">💸 Comisión MP: -${fmt(op.comision_mp)} (Neto: ${fmt(precio - op.comision_mp)})</div>` : ''}
           ${op.fecha_entrega?`<div class="op-fecha${vencida?' style=color:var(--red)':''}">${vencida?'⚠️ ':'📅 '}${op.fecha_entrega}</div>`:''}
           <div class="op-audit">${op.modificado_por?`✏️ <strong>${escH(op.modificado_por)}</strong> modificó`:op.creado_por||op.usuario?`👤 <strong>${escH(op.creado_por||op.usuario)}</strong> creó`:''}</div>
         </div>
@@ -2664,14 +2688,17 @@ function renderCierreModal(d){
   // Tarjetas = db + cr
   totales.tc.ing = (totales.db?.ing||0)+(totales.cr?.ing||0);
   totales.tc.eg  = (totales.db?.eg||0)+(totales.cr?.eg||0);
+  
+  // Ajuste Neto para Mercado Pago en el Cierre
+  const mpComisTotal = movs.filter(m=>m.metodo_pago==='mp'||m.metodo_pago==='mercado_pago').reduce((s,m)=>s+parseFloat(m.comision_mp||0),0);
   const saldoF = saldoI + totales.ing - totales.eg;
 
-  const fmtRow = (lbl,ing,eg,color)=>`
+  const fmtRow = (lbl,ing,eg,color,comis=0)=>`
     <tr>
       <td style="padding:6px 10px;font-weight:500">${lbl}</td>
       <td style="padding:6px 10px;text-align:right;color:var(--grn)">${ing>0?fmt(ing):'-'}</td>
       <td style="padding:6px 10px;text-align:right;color:var(--red)">${eg>0?fmt(eg):'-'}</td>
-      <td style="padding:6px 10px;text-align:right;font-weight:600;color:${(ing-eg)>=0?'var(--grn)':'var(--red)'}">${fmt(ing-eg)}</td>
+      <td style="padding:6px 10px;text-align:right;font-weight:600;color:${(ing-eg-comis)>=0?'var(--grn)':'var(--red)'}">${fmt(ing-eg-comis)}${comis?`<br><span style="font-size:0.6rem;font-weight:400;color:var(--red)">(-${fmt(comis)} comis)</span>`:''}</td>
     </tr>`;
 
   document.getElementById('cierreBody').innerHTML=`
@@ -2681,7 +2708,7 @@ function renderCierreModal(d){
     <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
       <div style="flex:1;min-width:140px">
         <label style="font-size:.72rem;font-weight:600;color:var(--ink3);text-transform:uppercase">Fecha</label>
-        <div style="font-size:1rem;font-weight:700;color:var(--ink)">${d.fecha}</div>
+        <div style="font-size:1rem;font-weight:700;color:var(--ink)">${d.fecha || today()}</div>
       </div>
       <div style="flex:1;min-width:140px">
         <label style="font-size:.72rem;font-weight:600;color:var(--ink3);text-transform:uppercase">Saldo inicial</label>
@@ -2693,8 +2720,8 @@ function renderCierreModal(d){
         <div style="font-size:.68rem;color:var(--ink3);margin-top:2px">Del cierre anterior</div>
       </div>
       <div style="flex:1;min-width:140px;text-align:right">
-        <label style="font-size:.72rem;font-weight:600;color:var(--ink3);text-transform:uppercase">Saldo final</label>
-        <div id="cierreSaldoF" style="font-size:1.3rem;font-weight:800;color:${saldoF>=0?'var(--grn)':'var(--red)'}">${fmt(saldoF)}</div>
+        <label style="font-size:.72rem;font-weight:600;color:var(--ink3);text-transform:uppercase">Saldo final (Neto)</label>
+        <div id="cierreSaldoF" style="font-size:1.3rem;font-weight:800;color:${(saldoF - mpComisTotal)>=0?'var(--grn)':'var(--red)'}">${fmt(saldoF - mpComisTotal)}</div>
       </div>
     </div>
 
@@ -2711,7 +2738,7 @@ function renderCierreModal(d){
         <tr style="background:var(--s2)"><td colspan="4" style="padding:5px 10px;font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--ink3);letter-spacing:.05em">Por método de pago</td></tr>
         ${fmtRow('💵 Efectivo',totales.ef.ing,totales.ef.eg)}
         ${fmtRow('🏦 Transferencia',totales.tr.ing,totales.tr.eg)}
-        ${fmtRow('📱 Mercado Pago',totales.mp.ing,totales.mp.eg)}
+        ${fmtRow('📱 Mercado Pago',totales.mp.ing,totales.mp.eg, 'var(--pur)', mpComisTotal)}
         ${fmtRow('💳 Tarjetas',totales.tc.ing,totales.tc.eg)}
         ${(totales.s.ing+totales.s.eg)>0?fmtRow('Sin método',totales.s.ing,totales.s.eg):''}
         <tr style="background:var(--s2)"><td colspan="4" style="padding:5px 10px;font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--ink3);letter-spacing:.05em">Por tipo de movimiento</td></tr>
@@ -2720,10 +2747,14 @@ function renderCierreModal(d){
         ${totales.gas.c>0?`<tr><td style="padding:6px 10px">💸 Gastos (${totales.gas.c})</td><td></td><td style="padding:6px 10px;text-align:right;color:var(--red)">${fmt(totales.gas.m)}</td><td></td></tr>`:''}
         ${totales.pag.c>0?`<tr><td style="padding:6px 10px">💳 Pagos (${totales.pag.c})</td><td></td><td style="padding:6px 10px;text-align:right;color:var(--red)">${fmt(totales.pag.m)}</td><td></td></tr>`:''}
         <tr style="background:var(--ink);color:#fff;font-weight:700">
-          <td style="padding:8px 10px">TOTAL</td>
+          <td style="padding:8px 10px">TOTAL BRUTO</td>
           <td style="padding:8px 10px;text-align:right">${fmt(totales.ing)}</td>
           <td style="padding:8px 10px;text-align:right">${fmt(totales.eg)}</td>
           <td style="padding:8px 10px;text-align:right">${fmt(totales.ing-totales.eg)}</td>
+        </tr>
+        <tr style="background:var(--pur);color:#fff;font-weight:700">
+          <td colspan="3" style="padding:8px 10px">TOTAL NETO (C/ comisiones MP)</td>
+          <td style="padding:8px 10px;text-align:right">${fmt(totales.ing-totales.eg-mpComisTotal)}</td>
         </tr>
       </tbody>
     </table>
@@ -2924,8 +2955,10 @@ function renderLog(rows){
       const uColor=getUserColor(r.usuario);
       const icon=LOG_ICONS[r.tipo]||'•';
       const color=LOG_COLORS[r.tipo]||'var(--ink3)';
-      const dt=new Date(r.fecha_hora||r.created_at);
-      const dtStr=`${dt.toLocaleDateString('es-AR')} ${dt.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`;
+      let rawDt = r.fecha_hora || r.created_at || r.fecha;
+      if (typeof rawDt === 'string' && !rawDt.includes('T')) rawDt = rawDt.replace(' ', 'T'); // fix non-ISO strings
+      const dt=new Date(rawDt);
+      const dtStr=isNaN(dt.getTime()) ? '—' : `${dt.toLocaleDateString('es-AR')} ${dt.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`;
       return `<tr style="border-bottom:1px solid var(--brd);background:${i%2===0?'var(--bg)':'var(--s2)'}">
         <td style="padding:7px 12px;color:var(--ink3);white-space:nowrap">${dtStr}</td>
         <td style="padding:7px 12px">

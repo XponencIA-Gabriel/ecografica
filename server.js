@@ -220,6 +220,12 @@ async function initDB() {
     await run('ALTER TABLE clientes ADD COLUMN IF NOT EXISTS telefono_whatsapp TEXT');
     try { await pool.query('ALTER TABLE ops ADD COLUMN comision_mp REAL DEFAULT 0'); console.log('✅ Column comision_mp added to ops'); } catch(e){}
     try { await pool.query('ALTER TABLE movimientos ADD COLUMN comision_mp REAL DEFAULT 0'); console.log('✅ Column comision_mp added to movimientos'); } catch(e){}
+    
+    // Data Cleanup: Calcular comisiones para movimientos de MP existentes que estén en 0
+    await pool.query(`UPDATE movimientos SET comision_mp = monto * 0.055 
+      WHERE (metodo_pago IN ('mp', 'mercado_pago', 'MP/QR')) AND (comision_mp IS NULL OR comision_mp = 0)`);
+    console.log('✅ Cleanup de comisiones MP completado.');
+    
     console.log('✅ Migraciones completadas.');
   } catch (err) {
     console.warn('⚠️ Error en migraciones (algunas columnas pueden ya existir):', err.message);
@@ -841,10 +847,19 @@ async function handleCatalogoGet(req, res) {
 // ═══ CIERRES ═══
 async function handleCierrePreview(req, res) {
   const fecha = req.body.fecha || today();
-  const movs = await query(`SELECT tipo, metodo_pago, SUM(monto) as total, COUNT(*) as cantidad
-    FROM movimientos WHERE fecha = $1 GROUP BY tipo, metodo_pago`, [fecha]);
+  const movs = await query(`
+    SELECT 
+      tipo, 
+      CASE WHEN metodo_pago IN ('mp', 'mercado_pago', 'MP/QR') THEN 'mp' ELSE metodo_pago END as metodo_pago,
+      SUM(monto) as total, 
+      COALESCE(SUM(comision_mp), 0) as total_comision, 
+      COUNT(*) as cantidad
+    FROM movimientos 
+    WHERE fecha = $1 
+    GROUP BY tipo, 2
+  `, [fecha]);
   const existing = await queryOne('SELECT * FROM cierres WHERE fecha = $1', [fecha]);
-  res.json({ movimientos: movs, cierre_existente: existing });
+  res.json({ fecha, movimientos: movs, cierre_existente: existing });
 }
 async function handleCierreGuardar(req, res) {
   const b = req.body;
