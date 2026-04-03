@@ -87,6 +87,7 @@ async function initDB() {
       sena REAL DEFAULT 0, metodo_sena TEXT,
       fecha_entrega TEXT, notas TEXT, diseno_ok INTEGER DEFAULT 0,
       usuario TEXT, creado_por TEXT, modificado_por TEXT,
+      comision_mp REAL DEFAULT 0,
       created_at TIMESTAMP DEFAULT NOW(),
       updated_at TIMESTAMP DEFAULT NOW()
     );
@@ -96,7 +97,7 @@ async function initDB() {
       monto REAL DEFAULT 0, cliente_id INTEGER, proveedor_id INTEGER,
       op_id INTEGER, metodo_pago TEXT, nota TEXT,
       vencimiento TEXT, cobrado INTEGER DEFAULT 0,
-      usuario TEXT,
+      usuario TEXT, comision_mp REAL DEFAULT 0,
       created_at TIMESTAMP DEFAULT NOW()
     );
     CREATE TABLE IF NOT EXISTS pagos_op (
@@ -217,6 +218,8 @@ async function initDB() {
     await run('ALTER TABLE productos ADD COLUMN IF NOT EXISTS activo INTEGER DEFAULT 1');
     await run('ALTER TABLE clientes ADD COLUMN IF NOT EXISTS nombre_empresa TEXT');
     await run('ALTER TABLE clientes ADD COLUMN IF NOT EXISTS telefono_whatsapp TEXT');
+    try { await pool.query('ALTER TABLE ops ADD COLUMN comision_mp REAL DEFAULT 0'); console.log('✅ Column comision_mp added to ops'); } catch(e){}
+    try { await pool.query('ALTER TABLE movimientos ADD COLUMN comision_mp REAL DEFAULT 0'); console.log('✅ Column comision_mp added to movimientos'); } catch(e){}
     console.log('✅ Migraciones completadas.');
   } catch (err) {
     console.warn('⚠️ Error en migraciones (algunas columnas pueden ya existir):', err.message);
@@ -482,10 +485,19 @@ async function handleMovimientosGet(req, res) {
 
 async function handleResumenGet(req, res) {
   const fecha = req.body.fecha || today();
-  const rows = await query(`SELECT tipo, metodo_pago, SUM(monto) as total FROM movimientos WHERE fecha = $1 AND (cobrado = 0 OR tipo != 'pendiente') GROUP BY tipo, metodo_pago`, [fecha]);
+  const rows = await query(`
+    SELECT 
+      tipo, 
+      CASE WHEN metodo_pago IN ('mp', 'mercado_pago', 'MP/QR') THEN 'mp' ELSE metodo_pago END as metodo_pago,
+      SUM(monto) as total, 
+      COALESCE(SUM(comision_mp), 0) as total_comision 
+    FROM movimientos 
+    WHERE fecha = $1 AND (cobrado = 0 OR tipo != 'pendiente') 
+    GROUP BY tipo, 2
+  `, [fecha]);
   const opsActivas = await queryOne("SELECT COUNT(*) as c FROM ops WHERE estado NOT IN ('Entregado')");
   const cierre = await queryOne("SELECT * FROM cierres WHERE fecha = $1", [fecha]);
-  res.json({ rows, ops_activas: parseInt(opsActivas.c), cierre });
+  res.json({ fecha, rows, ops_activas: parseInt(opsActivas.c), cierre });
 }
 
 async function handleMovimientoAdd(req, res) {
@@ -885,7 +897,10 @@ async function handleActividadGet(req, res) {
   if (usuario) { q += ` AND usuario = $${i++}`; params.push(usuario); }
   if (tipo) { q += ` AND tipo = $${i++}`; params.push(tipo); }
   q += ' ORDER BY fecha DESC LIMIT 200';
-  res.json(await query(q, params));
+  const rows = await query(q, params);
+  // Aliasear fecha a created_at para el frontend
+  const formatted = rows.map(r => ({ ...r, created_at: r.fecha, fecha_hora: r.fecha }));
+  res.json(formatted);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -977,7 +992,11 @@ app.post('/api/mp/create_preference', async (req, res) => {
 app.post('/api/mp/webhook', async (req, res) => {
   try {
     const { type, data } = req.body;
-    console.log(`[Webhook MP] Pago ${data?.id} recibido (${type})`);
+    console.log(`[Webhook MP] Pago recibido - Tipo: ${type}, ID: ${data?.id}`);
+    
+    // Loguear el evento en la DB para auditoría inmediata
+    await log('debug_webhook', `Webhook recibido: ${type}`, 'system', JSON.stringify(req.body));
+    
     res.sendStatus(200);
 
     if (type !== 'payment' || !data?.id) return;
@@ -1035,28 +1054,37 @@ app.post('/api/mp/webhook', async (req, res) => {
         }
       }
 
+      // Calcular comisión (Mercado Pago)
+      let comision = 0;
+      if (payment.fee_details) {
+        comision = payment.fee_details.reduce((sum, fee) => sum + (fee.amount || 0), 0);
+      } else if (payment.transaction_details && payment.transaction_details.net_received_amount) {
+        comision = o.total_ars - payment.transaction_details.net_received_amount;
+      }
+
       // Crear OP
       const numero = await nextOPNumero();
       const opRes = await pool.query(
-        `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario)
-         VALUES ($1,'Recibido',$2,$3,$4,$5,'mp',$6,$7,'ecommerce-web','ecommerce-web') RETURNING id`,
+        `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario, comision_mp)
+         VALUES ($1,'Recibido',$2,$3,$4,$5,'mp',$6,$7,'ecommerce-web','ecommerce-web',$8) RETURNING id`,
         [
           numero,
           `[WEB] ${descripcion}`,
           clienteId,
           o.total_ars,
-          o.total_ars, // la seña = monto total porque ya está pagado
+          o.total_ars,
           items.reduce((s, i) => s + (i.quantity || 1), 0),
           `Pedido web #${ordenId} | Pago MP: ${data.id}`,
+          comision
         ]
       );
       const opId = opRes.rows[0].id;
 
       // Registrar movimiento en caja
       await pool.query(
-        `INSERT INTO movimientos (fecha, hora, tipo, descripcion, monto, cliente_id, op_id, metodo_pago, usuario)
-         VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mp','ecommerce-web')`,
-        [today(), nowTime(), `[MP] ${descripcion}`, o.total_ars, clienteId, opId]
+        `INSERT INTO movimientos (fecha, hora, tipo, descripcion, monto, cliente_id, op_id, metodo_pago, usuario, comision_mp)
+         VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mp','ecommerce-web',$7)`,
+        [today(), nowTime(), `[MP] ${descripcion}`, o.total_ars, clienteId, opId, comision]
       );
 
       // Vincular op_id a la orden web
@@ -1135,18 +1163,19 @@ app.get('/api/admin/simulate_webhook/:ordenId', async (req, res) => {
     }
 
     const numero = await nextOPNumero();
+    const comisionSim = Math.round(o.total_ars * 0.055 * 100) / 100; // 5.5% default for simulation
     const opRes = await pool.query(
-      `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario)
-       VALUES ($1,'Recibido',$2,$3,$4,$5,'mp',$6,$7,'ecommerce-web','admin-debug') RETURNING id`,
+      `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario, comision_mp)
+       VALUES ($1,'Recibido',$2,$3,$4,$5,'mp',$6,$7,'ecommerce-web','admin-debug',$8) RETURNING id`,
       [numero, `[SIM] ${descripcion}`, clienteId, o.total_ars, o.total_ars,
-       items.reduce((s, i) => s + (i.quantity || 1), 0), `Forzado manual #${ordenId}`]
+       items.reduce((s, i) => s + (i.quantity || 1), 0), `Forzado manual #${ordenId}`, comisionSim]
     );
     const opId = opRes.rows[0].id;
 
     await pool.query(
-      `INSERT INTO movimientos (fecha, hora, tipo, descripcion, monto, cliente_id, op_id, metodo_pago, usuario)
-       VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mp','admin-debug')`,
-      [today(), nowTime(), `[MP_SIM] ${descripcion}`, o.total_ars, clienteId, opId]
+      `INSERT INTO movimientos (fecha, hora, tipo, descripcion, monto, cliente_id, op_id, metodo_pago, usuario, comision_mp)
+       VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mp','admin-debug',$7)`,
+      [today(), nowTime(), `[MP_SIM] ${descripcion}`, o.total_ars, clienteId, opId, comisionSim]
     );
 
     await pool.query('UPDATE ordenes_web SET op_id=$1, estado=$2 WHERE id=$3', [opId, 'pagado', ordenId]);
