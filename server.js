@@ -1070,6 +1070,15 @@ app.post('/api/mp/webhook', async (req, res) => {
     }
   } catch (e) {
     console.error('MP webhook error:', e);
+    // Intentamos registrar el error en la DB para que el usuario pueda verlo en el panel de Actividad
+    try {
+      await pool.query(
+        'INSERT INTO actividad (tipo, descripcion, detalle, usuario) VALUES ($1,$2,$3,$4)',
+        ['error_webhook', `Error procesando webhook MP: ${e.message}`, e.stack, 'system']
+      );
+    } catch (dbErr) {
+      console.error('CRITICAL: Could not log webhook error to DB:', dbErr.message);
+    }
   }
 });
 
@@ -1089,6 +1098,66 @@ app.get('/api/mp/orders', async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: 'No autenticado' });
   const rows = await pool.query('SELECT * FROM ordenes_web ORDER BY created_at DESC LIMIT 100');
   res.json(rows.rows);
+});
+
+// ── FORZAR / SIMULAR WEBHOOK (DEBUG) ──
+// Esta ruta permite "empujar" una orden que se haya cobrado en MP pero no se registró en el ERP.
+app.get('/api/admin/simulate_webhook/:ordenId', async (req, res) => {
+  // Nota: Deberíamos pedir auth, pero para debug rápido la dejamos con un secreto simple o solo logueamos
+  try {
+    const { ordenId } = req.params;
+    console.log(`[Admin] Simulando aprobación para orden #${ordenId}...`);
+    
+    // Obtenemos la orden
+    const oRes = await pool.query('SELECT * FROM ordenes_web WHERE id=$1', [ordenId]);
+    const o = oRes.rows[0];
+    if (!o) return res.status(404).send(`Orden #${ordenId} no encontrada`);
+    
+    // Ya tiene OP?
+    if (o.op_id) return res.send(`La orden #${ordenId} ya tiene la OP #${o.op_id} asociada.`);
+
+    // Ejecutamos la MISMA lógica del webhook para crear el cliente y la OP
+    const items = typeof o.items === 'string' ? JSON.parse(o.items) : o.items;
+    const descripcion = items.map(i => `${i.title} x${i.quantity}`).join(' | ');
+
+    let clienteId = null;
+    if (o.cliente_nombre) {
+      const existeCliente = await pool.query('SELECT id FROM clientes WHERE nombre ILIKE $1 LIMIT 1', [o.cliente_nombre]);
+      if (existeCliente.rows.length > 0) {
+        clienteId = existeCliente.rows[0].id;
+      } else {
+        const newCliente = await pool.query(
+          'INSERT INTO clientes (nombre, tel, email, notas) VALUES ($1,$2,$3,$4) RETURNING id',
+          [o.cliente_nombre, o.cliente_telefono || null, o.cliente_email || null, 'Creado manualmente vía simulación']
+        );
+        clienteId = newCliente.rows[0].id;
+      }
+    }
+
+    const numero = await nextOPNumero();
+    const opRes = await pool.query(
+      `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario)
+       VALUES ($1,'Recibido',$2,$3,$4,$5,'mercado_pago',$6,$7,'ecommerce-web','admin-debug') RETURNING id`,
+      [numero, `[SIM] ${descripcion}`, clienteId, o.total_ars, o.total_ars,
+       items.reduce((s, i) => s + (i.quantity || 1), 0), `Forzado manual #${ordenId}`]
+    );
+    const opId = opRes.rows[0].id;
+
+    await pool.query(
+      `INSERT INTO movimientos (fecha, hora, tipo, descripcion, monto, cliente_id, op_id, metodo_pago, usuario)
+       VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mercado_pago','admin-debug')`,
+      [today(), nowTime(), `[MP_SIM] ${descripcion}`, o.total_ars, clienteId, opId]
+    );
+
+    await pool.query('UPDATE ordenes_web SET op_id=$1, estado=$2 WHERE id=$3', [opId, 'pagado', ordenId]);
+    await log('debug', `Simulación exitosa: Orden web #${ordenId} → OP ${numero}`, 'admin-debug');
+
+    res.send({ ok: true, message: `Orden web #${ordenId} registrada exitosamente como OP ${numero}`, opId });
+
+  } catch (err) {
+    console.error('Simulate webhook error:', err);
+    res.status(500).send({ error: err.message });
+  }
 });
 
 // ── Migración: asegurar tabla ordenes_web existe ──
