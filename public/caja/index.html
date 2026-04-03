@@ -1663,7 +1663,7 @@ function renderResumen(data){
   const sal=ing-eg;
   const mpBruto = metodos.mp;
   const mpNeto  = mpBruto - mpComis;
-  console.log('[DEBUG] mpBruto:', mpBruto, 'mpComis:', mpComis, 'mpNeto:', mpNeto);
+  console.log('[DEBUG v1.1] mpBruto:', mpBruto, 'mpComis:', mpComis, 'mpNeto:', mpNeto, 'rows:', data.rows);
 
   document.getElementById('scIng').textContent=fmt(ing);document.getElementById('scEg').textContent=fmt(eg);
   document.getElementById('scPen').textContent=fmt(pen);document.getElementById('scSal').textContent=fmt(sal);
@@ -2674,23 +2674,23 @@ function renderCierreModal(d){
     ped:{c:0,m:0}, cob:{c:0,m:0}, gas:{c:0,m:0}, pag:{c:0,m:0}
   };
   movs.forEach(m=>{
-    const monto = parseFloat(m.monto||0);
+    const monto = parseFloat(m.total || m.monto || 0);
     const met   = m.metodo_pago||'s';
+    const comis = parseFloat(m.total_comision || m.comision_mp || 0);
     const esIng = ['pedido','cobro'].includes(m.tipo);
     const esEg  = ['gasto','pago'].includes(m.tipo);
     if(esIng){ totales.ing+=monto; (totales[met]||totales.s).ing+=monto; }
     if(esEg) { totales.eg+=monto;  (totales[met]||totales.s).eg+=monto;  }
-    if(m.tipo==='pedido') { totales.ped.c++; totales.ped.m+=monto; }
-    if(m.tipo==='cobro')  { totales.cob.c++; totales.cob.m+=monto; }
-    if(m.tipo==='gasto')  { totales.gas.c++; totales.gas.m+=monto; }
-    if(m.tipo==='pago')   { totales.pag.c++; totales.pag.m+=monto; }
+    if(m.tipo==='pedido') { totales.ped.c += (m.cantidad||1); totales.ped.m+=monto; }
+    if(m.tipo==='cobro')  { totales.cob.c += (m.cantidad||1); totales.cob.m+=monto; }
+    if(m.tipo==='gasto')  { totales.gas.c += (m.cantidad||1); totales.gas.m+=monto; }
+    if(m.tipo==='pago')   { totales.pag.c += (m.cantidad||1); totales.pag.m+=monto; }
+    if(met === 'mp') mpComisTotal += comis;
   });
   // Tarjetas = db + cr
   totales.tc.ing = (totales.db?.ing||0)+(totales.cr?.ing||0);
   totales.tc.eg  = (totales.db?.eg||0)+(totales.cr?.eg||0);
   
-  // Ajuste Neto para Mercado Pago en el Cierre
-  const mpComisTotal = movs.filter(m=>m.metodo_pago==='mp'||m.metodo_pago==='mercado_pago').reduce((s,m)=>s+parseFloat(m.comision_mp||0),0);
   const saldoF = saldoI + totales.ing - totales.eg;
 
   const fmtRow = (lbl,ing,eg,color,comis=0)=>`
