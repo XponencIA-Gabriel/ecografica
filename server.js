@@ -1039,7 +1039,7 @@ app.post('/api/mp/webhook', async (req, res) => {
       const numero = await nextOPNumero();
       const opRes = await pool.query(
         `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario)
-         VALUES ($1,'Recibido',$2,$3,$4,$5,'mercado_pago',$6,$7,'ecommerce-web','ecommerce-web') RETURNING id`,
+         VALUES ($1,'Recibido',$2,$3,$4,$5,'mp',$6,$7,'ecommerce-web','ecommerce-web') RETURNING id`,
         [
           numero,
           `[WEB] ${descripcion}`,
@@ -1055,7 +1055,7 @@ app.post('/api/mp/webhook', async (req, res) => {
       // Registrar movimiento en caja
       await pool.query(
         `INSERT INTO movimientos (fecha, hora, tipo, descripcion, monto, cliente_id, op_id, metodo_pago, usuario)
-         VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mercado_pago','ecommerce-web')`,
+         VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mp','ecommerce-web')`,
         [today(), nowTime(), `[MP] ${descripcion}`, o.total_ars, clienteId, opId]
       );
 
@@ -1137,7 +1137,7 @@ app.get('/api/admin/simulate_webhook/:ordenId', async (req, res) => {
     const numero = await nextOPNumero();
     const opRes = await pool.query(
       `INSERT INTO ops (numero, estado, descripcion, cliente_id, precio, sena, metodo_sena, cantidad, notas, creado_por, usuario)
-       VALUES ($1,'Recibido',$2,$3,$4,$5,'mercado_pago',$6,$7,'ecommerce-web','admin-debug') RETURNING id`,
+       VALUES ($1,'Recibido',$2,$3,$4,$5,'mp',$6,$7,'ecommerce-web','admin-debug') RETURNING id`,
       [numero, `[SIM] ${descripcion}`, clienteId, o.total_ars, o.total_ars,
        items.reduce((s, i) => s + (i.quantity || 1), 0), `Forzado manual #${ordenId}`]
     );
@@ -1145,7 +1145,7 @@ app.get('/api/admin/simulate_webhook/:ordenId', async (req, res) => {
 
     await pool.query(
       `INSERT INTO movimientos (fecha, hora, tipo, descripcion, monto, cliente_id, op_id, metodo_pago, usuario)
-       VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mercado_pago','admin-debug')`,
+       VALUES ($1,$2,'pedido',$3,$4,$5,$6,'mp','admin-debug')`,
       [today(), nowTime(), `[MP_SIM] ${descripcion}`, o.total_ars, clienteId, opId]
     );
 
