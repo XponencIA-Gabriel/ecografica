@@ -12,10 +12,11 @@ import TestPayment from './pages/TestPayment'
 const Navbar = ({ cartCount, onOpenCart }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const categories = [
-    { name: 'Gráfica Digital', sub: ['Etiquetas', 'Folletos', 'Otros', 'Stickers', 'Tarjetas'] },
-    { name: 'Equipos e insumos' },
-    { name: 'Maquinas' },
-    { name: 'Publicidad' }
+    { name: 'Etiquetas & Stickers', id: 'STICKERS & ETIQUETAS', sub: ['Etiquetas', 'Stickers', 'Troquelados'] },
+    { name: 'Imprenta & Digital', id: 'IMPRESIÓN DIGITAL / OFFSET', sub: ['Tarjetas', 'Folletos', 'Flyers'] },
+    { name: 'Cartelería & Lonas', id: 'GRAN FORMATO', sub: ['Banners', 'Roll Ups', 'Lonas'] },
+    { name: 'Merchandising', id: 'TEXTIL & MERCHANDISING' },
+    { name: 'Maquinas e Insumos', id: 'equipos' }
   ];
 
   return (
@@ -31,7 +32,7 @@ const Navbar = ({ cartCount, onOpenCart }) => {
             onMouseLeave={() => setIsDropdownOpen(false)}
           >
             <Link 
-              to="/productos" 
+              to="/tienda" 
               className="hover:opacity-60 transition-opacity flex items-center gap-1 py-4"
             >
               Tienda <ChevronDown size={14} className={`transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
@@ -48,7 +49,7 @@ const Navbar = ({ cartCount, onOpenCart }) => {
                   {categories.map((cat, i) => (
                     <div key={i} className="group px-4">
                       <Link 
-                        to={`/productos?category=${encodeURIComponent(cat.name)}`}
+                        to={`/tienda?category=${encodeURIComponent(cat.id || cat.name)}`}
                         className="block py-2 text-sm font-bold hover:text-[#39a935] transition-colors flex items-center justify-between"
                       >
                         {cat.name}
@@ -59,7 +60,7 @@ const Navbar = ({ cartCount, onOpenCart }) => {
                           {cat.sub.map((sub, j) => (
                             <Link 
                               key={j}
-                              to={`/productos?category=${encodeURIComponent(cat.name)}&sub=${encodeURIComponent(sub)}`}
+                              to={`/tienda?category=${encodeURIComponent(cat.id || cat.name)}&sub=${encodeURIComponent(sub)}`}
                               className="block py-1 text-xs text-[#6B6B6B] hover:text-[#39a935] border-l border-black/5 pl-3 transition-colors"
                             >
                               {sub}
@@ -125,7 +126,7 @@ const Hero = () => (
         </FadeIn>
         <FadeIn delay={0.4}>
           <div className="flex flex-wrap gap-4">
-            <Link to="/productos" className="bg-white text-[#18181B] px-8 py-3.5 rounded-full text-sm font-medium hover:opacity-80 transition-opacity">
+            <Link to="/tienda" className="bg-white text-[#18181B] px-8 py-3.5 rounded-full text-sm font-medium hover:opacity-80 transition-opacity">
               Ver productos
             </Link>
             <Link to="/presupuesto" className="border border-black/20 text-[#18181B] px-8 py-3.5 rounded-full text-sm font-medium hover:bg-black/5 transition-colors">
@@ -444,7 +445,7 @@ const CTAFinal = () => (
       </FadeIn>
       <FadeIn delay={0.2}>
         <div className="flex flex-wrap justify-center gap-4">
-          <Link to="/productos" className="bg-white text-[#18181B] px-8 py-3.5 rounded-full text-sm font-medium hover:opacity-80 transition-opacity">
+          <Link to="/tienda" className="bg-white text-[#18181B] px-8 py-3.5 rounded-full text-sm font-medium hover:opacity-80 transition-opacity">
             Ver productos
           </Link>
           <Link to="/presupuesto" className="border border-black/20 text-[#18181B] px-8 py-3.5 rounded-full text-sm font-medium hover:bg-black/5 transition-colors">
@@ -526,7 +527,7 @@ const CartPanel = ({ cart, isOpen, onClose, onRemove, onUpdateQty }) => {
                   <ShoppingCart size={48} className="text-[#18181B]/20 mb-4" />
                   <p className="font-semibold text-[#18181B] mb-1">Tu presupuesto está vacío</p>
                   <p className="text-[#6B6B6B] text-sm mb-8">Explorá el catálogo, elegí el material y la cantidad</p>
-                  <Link to="/productos" onClick={onClose} className="bg-white text-[#18181B] px-6 py-3 rounded-full text-sm font-medium">
+                  <Link to="/tienda" onClick={onClose} className="bg-white text-[#18181B] px-6 py-3 rounded-full text-sm font-medium">
                     Ver catálogo
                   </Link>
                 </div>
@@ -669,7 +670,7 @@ export default function App() {
         <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/productos" element={<><Shop products={products} onAddToCart={addToCart} /><Footer /></>} />
+          <Route path="/tienda" element={<><Shop products={products} onAddToCart={addToCart} /><Footer /></>} />
           <Route path="/presupuesto" element={<><Budget /><Footer /></>} />
           <Route path="/checkout" element={<><CheckoutPage cart={cart} onClearCart={() => setCart([])} /><Footer /></>} />
           <Route path="/pago/success" element={<><PaymentResultPage type="success" /><Footer /></>} />

@@ -7,13 +7,22 @@ import { useSearchParams } from 'react-router-dom';
 const CATEGORY_TREE = [
   { name: 'Todas', id: 'Todas' },
   { 
-    name: 'Gráfica Digital', 
-    id: 'grafica-digital',
-    subs: ['Etiquetas', 'Folletos', 'Otros', 'Stickers', 'Tarjetas']
+    name: 'Etiquetas & Stickers', 
+    id: 'STICKERS & ETIQUETAS',
+    subs: ['Etiquetas', 'Stickers', 'Troquelados', 'Holográficos', 'Transparentes']
   },
-  { name: 'Equipos e insumos', id: 'equipos' },
-  { name: 'Maquinas', id: 'maquinas' },
-  { name: 'Publicidad', id: 'publicidad' },
+  { 
+    name: 'Imprenta & Digital', 
+    id: 'IMPRESIÓN DIGITAL / OFFSET',
+    subs: ['Tarjetas', 'Folletos', 'Flyers', 'Carpetas', 'Menús']
+  },
+  { 
+    name: 'Cartelería & Lonas', 
+    id: 'GRAN FORMATO',
+    subs: ['Banners', 'Roll Ups', 'Lonas', 'Vinilos', 'Microperforados']
+  },
+  { name: 'Merchandising', id: 'TEXTIL & MERCHANDISING' },
+  { name: 'Maquinas e Insumos', id: 'equipos' },
 ];
 
 // ─── FORMAT DE PRECIO EN ARS ─────────────────────────────────────────────────
@@ -197,12 +206,14 @@ export default function Shop({ products, onAddToCart }) {
       
       let matchesCategory = true;
       if (activeCategory !== 'Todas') {
-        if (activeCategory === 'grafica-digital' || activeCategory === 'Gráfica Digital') {
-          matchesCategory = p.category === 'IMPRESIÓN DIGITAL / OFFSET' || p.category === 'STICKERS & ETIQUETAS';
-        } else if (activeCategory === 'publicidad' || activeCategory === 'Publicidad') {
-          matchesCategory = p.category === 'GRAN FORMATO' || p.category === 'CARTELERÍA';
-        } else {
-          matchesCategory = p.category === activeCategory;
+        const catObj = CATEGORY_TREE.find(c => c.id === activeCategory || c.name === activeCategory);
+        if (catObj) {
+          // Si es Cartelería & Lonas, incluimos GRAN FORMATO y CARTELERÍA
+          if (catObj.id === 'GRAN FORMATO') {
+            matchesCategory = p.category === 'GRAN FORMATO' || p.category === 'CARTELERÍA';
+          } else {
+            matchesCategory = p.category === catObj.id;
+          }
         }
       }
 
