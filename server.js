@@ -1017,6 +1017,10 @@ app.post('/api/mp/create_preference', async (req, res) => {
     );
     const ordenId = ordenRes.rows[0].id;
 
+    // Registrar en Actividad que alguien inició un checkout aunque no haya pagado aún
+    await log('op_nueva', `Intento de compra web #${ordenId} (Pendiente de pago MP)`, 'ecommerce-web', `Cliente: ${cliente?.nombre || 'Anónimo'} | Total: $${total||0}`);
+
+
     if (!MP_ACCESS_TOKEN) {
       // Sin token configurado: modo demo - pero ya registramos la orden arriba
       return res.json({
