@@ -2668,11 +2668,13 @@ function renderCierreModal(d){
   const yaHayCierre = !!d.cierre_existente;
 
   // Calcular totales por tipo y método
+  let mpComisTotal = 0;
   const totales = {
     ing:0, eg:0,
     ef:{ing:0,eg:0}, tr:{ing:0,eg:0}, mp:{ing:0,eg:0}, tc:{ing:0,eg:0}, s:{ing:0,eg:0},
     ped:{c:0,m:0}, cob:{c:0,m:0}, gas:{c:0,m:0}, pag:{c:0,m:0}
   };
+  console.log('[DEBUG cierre] movs from API:', JSON.stringify(movs));
   movs.forEach(m=>{
     const monto = parseFloat(m.total || m.monto || 0);
     const met   = m.metodo_pago||'s';
@@ -2780,7 +2782,7 @@ function actualizarSaldoFinal(val){
   if(!cierreData) return;
   const movs = cierreData.movimientos||[];
   let ing=0,eg=0;
-  movs.forEach(m=>{ const mo=parseFloat(m.monto||0); if(['pedido','cobro'].includes(m.tipo))ing+=mo; if(['gasto','pago'].includes(m.tipo))eg+=mo; });
+  movs.forEach(m=>{ const mo=parseFloat(m.total||m.monto||0); if(['pedido','cobro'].includes(m.tipo))ing+=mo; if(['gasto','pago'].includes(m.tipo))eg+=mo; });
   const sf = parseFloat(val||0)+ing-eg;
   cierreData._saldoF = sf;
   const el=document.getElementById('cierreSaldoF');
