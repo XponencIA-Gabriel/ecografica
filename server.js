@@ -1020,6 +1020,9 @@ app.post('/api/mp/create_preference', async (req, res) => {
     // Registrar en Actividad que alguien inició un checkout aunque no haya pagado aún
     await log('op_nueva', `Intento de compra web #${ordenId} (Pendiente de pago MP)`, 'ecommerce-web', `Cliente: ${cliente?.nombre || 'Anónimo'} | Total: $${total||0}`);
 
+    // Disparar recuperación silenciosa de pedidos previos (siempre que se crea uno nuevo)
+    runAutoRecovery().catch(err => console.error("AutoRecovery trigger error:", err));
+
 
     if (!MP_ACCESS_TOKEN) {
       // Sin token configurado: modo demo - pero ya registramos la orden arriba
@@ -1379,14 +1382,13 @@ app.get('/api/admin/recover_mp', async (req, res) => {
   }
 });
 
-// Arrancar el poller automático de Mercado Pago (cada 5 minutos)
+// Arrancar el poller automático de Mercado Pago (cada 30 segundos)
 setInterval(async () => {
-  console.log('[AutoRecovery] Ejecutando sincronización silenciosa (poller de 5 min)...');
   const result = await runAutoRecovery();
   if (result.recuperadas > 0) {
     console.log(`[AutoRecovery] SE RECUPERARON ${result.recuperadas} ÓRDENES ATASCADAS.`);
   }
-}, 5 * 60 * 1000);
+}, 30 * 1000);
 
 // ── Migración: asegurar tabla ordenes_web existe ──
 app.get('/api/mp/migrate', async (req, res) => {
