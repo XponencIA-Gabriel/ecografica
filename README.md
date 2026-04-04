@@ -10,12 +10,11 @@ Bienvenido al repositorio central de **Ecográfica**. Este sistema (Gráfica Pro
 
 En esta versión se ha completado la **integración financiera total** entre el e-commerce y el sistema de gestión:
 
-1.  **Trazabilidad de Comisiones**: El sistema ahora calcula y descuenta automáticamente la comisión de Mercado Pago (5.5%) en cada movimiento, permitiendo ver el **Ingreso Neto** real.
-2.  **Omnicanalidad de Pagos**: Se implementó "Transferencia Bancaria Directa" con asignación automática de OPs y datos bancarios configurables por entorno.
-3.  **Automatización de Pedidos**: Los pagos aprobados en la web crean automáticamente el cliente en el CRM y la Orden de Pedido (OP) en el ERP sin intervención manual.
-4.  **Correcciones Críticas (Hotfix)**:
-    - **Compatibilidad Webhook MP**: Sincronización robusta que abarca formatos IPN y Webhooks estándar. Se solucionó el crash que dejaba operaciones trabadas.
-    - **Parseo de Fechas**: Normalización completa a ISO 8601 en el Log de Actividad ("Invalid Date").
+1.  **Sincronización de Alta Disponibilidad**: Implementación de un **Auto-Recuperador silente** (Polling de 30s) que garantiza la conciliación de pagos incluso si Mercado Pago falla en enviar notificaciones.
+2.  **Trazabilidad Completa (Observability)**: Monitoreo en tiempo real de intentos de compra y telemetría detallada de Webhooks (`raw`, `debug`, `error`) en el Log de Actividades.
+3.  **Priorización de Transferencia**: Reestructuración del Checkout para favorecer el pago por CBU (ahorro de comisiones), relegando Mercado Pago a opción secundaria.
+4.  **Automatización de Pedidos**: Los pagos aprobados (vía Webhook o Recuperador) crean automáticamente el cliente en el CRM y la OP en el ERP sin intervención manual.
+5.  **Correcciones Críticas**: Normalización ISO 8601 de fechas y reparación del renderizado de iconos en el Log de Actividades.
 
 ---
 
@@ -46,22 +45,23 @@ El sistema centraliza múltiples entradas en una sola Base de Datos PostgreSQL:
 | 8 | **📦 Inventario** | Alertas de stock bajo de sustratos e insumos. | ⚠️ Básico |
 | 9 | **🏪 Panel de Mostrador** | Carga rápida de pedidos presenciales. | ✅ Operativo |
 | 10| **⚙️ Procesos** | Estandarización de materiales y terminaciones. | ✅ Implementado |
-| 11| **✉️ Automatización** | Simulación de Webhooks para contingencias. | ✅ Implementado |
+| 11| **✉️ Automatización** | Recuperación silente cada 30s y gatillo en nuevas órdenes. | ✅ Implementado |
 | 12| **🔧 Avisos de Gastos** | Recordatorios de vencimientos externos. | ⚠️ Básico |
 
 ---
 
 ## 💳 Integración de Pagos & Finanzas
 
-### Mercado Pago (Automatizado)
-- **Webhooks**: El servidor escucha notificaciones de MP y activa el flujo: `Confirmar Pago → Crear/Buscar Cliente → Generar OP → Registrar Movimiento de Caja`.
+### Mercado Pago (Alta Disponibilidad)
+- **Webhooks + Auto-Recovery**: El sistema no depende solo de que MP avise. Un proceso en segundo plano (Poller de 30s) busca órdenes impagas y las concilia automáticamente.
+- **Gatillos de Sincronización**: Al crear una orden nueva, el sistema dispara una limpieza instantánea de órdenes previas "atascadas".
 - **Cálculo de Neto**: Se registra el `monto_bruto` y la `comision_mp` por separado. El dashboard muestra: `Monto - Comisiones = Neto`.
-- **Herramienta de Debug**: `/api/admin/simulate_webhook/:id` permite forzar la aprobación de una orden en caso de fallos en el servicio de notificaciones.
+- **Manual Override**: El endpoint `/api/admin/recover_mp` permite forzar una recuperación masiva instantánea ante cualquier duda administrativa.
 
-### Transferencia Bancaria (Manual/Directo)
-- El cliente recibe los datos de CBU/Alias al finalizar.
+### Transferencia Bancaria (Prioridad #1)
+- Opción privilegiada en el checkout para fomentar el ahorro en comisiones de pasarela.
 - Se crea una OP en estado **"Presupuestado"** automáticamente para control administrativo.
-- Datos bancarios protegidos mediante variables de entorno en el servidor.
+- El cliente recibe los datos de CBU/Alias al finalizar y el link de WhatsApp para el comprobante.
 
 ---
 
