@@ -14,7 +14,7 @@ export function CheckoutPage({ cart, onClearCart }) {
   const [error, setError] = useState('');
   const [initPoint, setInitPoint] = useState('');
   const [isDemo, setIsDemo] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('mp'); // mp | transfer
+  const [paymentMethod, setPaymentMethod] = useState('transfer'); // transfer | mp
   const [bankConfig, setBankConfig] = useState(null);
   const [transferOrderId, setTransferOrderId] = useState(null);
 
@@ -220,18 +220,6 @@ export function CheckoutPage({ cart, onClearCart }) {
                     Método de pago
                   </h2>
                   <div className="space-y-3">
-                    <label className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${paymentMethod === 'mp' ? 'border-[#39a935] bg-[#39a935]/5' : 'border-black/5 hover:border-black/10'}`}>
-                      <input type="radio" name="payment" className="hidden" checked={paymentMethod === 'mp'} onChange={() => setPaymentMethod('mp')} />
-                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'mp' ? 'border-[#39a935]' : 'border-[#6B6B6B]'}`}>
-                        {paymentMethod === 'mp' && <div className="w-2.5 h-2.5 bg-[#39a935] rounded-full" />}
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-bold text-[#18181B]">Pagar con Mercado Pago</p>
-                        <p className="text-[11px] text-[#6B6B6B]">Tarjetas, efectivo (Rapipago/Pagofácil) o saldo en cuenta.</p>
-                      </div>
-                      <img src="https://logotyp.us/files/mercadopago.svg" alt="MP" className="h-4 opacity-70" />
-                    </label>
-
                     <label className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${paymentMethod === 'transfer' ? 'border-[#1a3d6e] bg-[#1a3d6e]/5' : 'border-black/5 hover:border-black/10'}`}>
                       <input type="radio" name="payment" className="hidden" checked={paymentMethod === 'transfer'} onChange={() => setPaymentMethod('transfer')} />
                       <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'transfer' ? 'border-[#1a3d6e]' : 'border-[#6B6B6B]'}`}>
@@ -250,6 +238,18 @@ export function CheckoutPage({ cart, onClearCart }) {
                          </p>
                       </motion.div>
                     )}
+
+                    <label className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${paymentMethod === 'mp' ? 'border-[#39a935] bg-[#39a935]/5' : 'border-black/5 hover:border-black/10'}`}>
+                      <input type="radio" name="payment" className="hidden" checked={paymentMethod === 'mp'} onChange={() => setPaymentMethod('mp')} />
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'mp' ? 'border-[#39a935]' : 'border-[#6B6B6B]'}`}>
+                        {paymentMethod === 'mp' && <div className="w-2.5 h-2.5 bg-[#39a935] rounded-full" />}
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold text-[#18181B]">Pagar con Mercado Pago</p>
+                        <p className="text-[11px] text-[#6B6B6B]">Tarjetas, efectivo (Rapipago/Pagofácil) o saldo en cuenta.</p>
+                      </div>
+                      <img src="https://logotyp.us/files/mercadopago.svg" alt="MP" className="h-4 opacity-70" />
+                    </label>
                   </div>
                 </div>
 

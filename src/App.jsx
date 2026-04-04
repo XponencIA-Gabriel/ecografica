@@ -601,7 +601,7 @@ const CartPanel = ({ cart, isOpen, onClose, onRemove, onUpdateQty }) => {
                 {!hasUnpricedItems && <div className="mb-4" />}
                 <Link to="/checkout" onClick={onClose}
                   className="w-full bg-white text-[#18181B] py-3.5 rounded-full text-sm font-semibold hover:opacity-80 transition-opacity flex items-center justify-center gap-2 mb-3">
-                  Pagar con Mercado Pago <ArrowRight size={16} />
+                  Finalizar pedido <ArrowRight size={16} />
                 </Link>
                 <button onClick={checkout} className="w-full border border-black/15 text-[#18181B] py-3 rounded-full text-sm font-medium hover:bg-black/5 transition-colors flex items-center justify-center gap-2">
                   Enviar por WhatsApp
