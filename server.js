@@ -1291,8 +1291,10 @@ app.get('/api/admin/simulate_webhook/:ordenId', async (req, res) => {
   }
 });
 
-// ── RECUPERACIÓN MASIVA DE WEBHOOKS PERDIDOS ──
-app.get('/api/admin/recover_mp', async (req, res) => {
+// ── Lógica Centralizada de Recuperación ──
+async function runAutoRecovery() {
+  if (!MP_ACCESS_TOKEN) return { procesadas: 0, recuperadas: 0, detalle: [] };
+  
   try {
     const ordRes = await pool.query("SELECT * FROM ordenes_web WHERE estado IN ('pendiente', 'pending') ORDER BY created_at ASC");
     const ordenes = ordRes.rows;
@@ -1349,7 +1351,7 @@ app.get('/api/admin/recover_mp', async (req, res) => {
             await pool.query("UPDATE ordenes_web SET op_id=$1, estado='pagado', mp_status='approved', mp_payment_id=$2, updated_at=NOW() WHERE id=$3", 
               [opId, String(pagoAprobado.id), ordenId]);
 
-            await log('venta_web', `Venta web #${ordenId} (Recuperada) → OP ${numero}`, 'admin-recovery', 
+            await log('venta_web', `Venta web #${ordenId} (Recup. Auto) → OP ${numero}`, 'admin-recovery', 
               `Cliente: ${o.cliente_nombre||'N/A'} | Pago MP: ${pagoAprobado.id}`);
               
             report.push(`Orden #${ordenId}: Recuperada como OP ${numero}`);
@@ -1359,11 +1361,32 @@ app.get('/api/admin/recover_mp', async (req, res) => {
         console.error(`Error procesando orden ${o.id}:`, e);
       }
     }
-    res.json({ procesadas: ordenes.length, recuperadas: report.length, detalle: report });
+    return { procesadas: ordenes.length, recuperadas: report.length, detalle: report };
+  } catch (err) {
+    console.error('Error en runAutoRecovery:', err);
+    return { error: err.message };
+  }
+}
+
+// ── RECUPERACIÓN MASIVA MANUAL DE WEBHOOKS PERDIDOS ──
+app.get('/api/admin/recover_mp', async (req, res) => {
+  try {
+    const result = await runAutoRecovery();
+    if (result.error) return res.status(500).json(result);
+    res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
+
+// Arrancar el poller automático de Mercado Pago (cada 5 minutos)
+setInterval(async () => {
+  console.log('[AutoRecovery] Ejecutando sincronización silenciosa (poller de 5 min)...');
+  const result = await runAutoRecovery();
+  if (result.recuperadas > 0) {
+    console.log(`[AutoRecovery] SE RECUPERARON ${result.recuperadas} ÓRDENES ATASCADAS.`);
+  }
+}, 5 * 60 * 1000);
 
 // ── Migración: asegurar tabla ordenes_web existe ──
 app.get('/api/mp/migrate', async (req, res) => {
