@@ -1458,15 +1458,54 @@ function checkIntelligentFields() {
   const sus = document.getElementById('fSustrato')?.value || "";
   const gramRow = document.querySelector('[data-field-id="fGramaje"]');
   const gramSel = document.getElementById('fGramaje');
+  const termSel = document.getElementById('fTerminacion');
+  const formSel = document.getElementById('fFormato');
   
-  // Lógica: Si es Lona, Vinilo, PVC, Cuero, Tela o similar, ocultar gramaje de papel
-  const ocultarGramaje = /lona|vinilo|pvc|cuero|tela|forex|acrilico|autoadhesivo/i.test(sus);
-  
+  const isPaper = /papel|ilustracion|obra|cartulina/i.test(sus);
+  const isLona  = /lona/i.test(sus);
+  const isVinilo = /vinilo/i.test(sus);
+  const isRigid = /pvc|forex|acrilico|madera|polifan/i.test(sus);
+
+  // 1. Gramaje: Solo para papel
   if (gramRow) {
-    gramRow.style.display = ocultarGramaje ? 'none' : '';
-    if (ocultarGramaje && gramSel) gramSel.value = ""; // Limpiar para evitar basura
+    gramRow.style.display = isPaper ? '' : 'none';
+    if (!isPaper && gramSel) gramSel.value = ""; 
+  }
+
+  // 2. Filtrado de Terminaciones
+  if (termSel) {
+    Array.from(termSel.options).forEach(opt => {
+      if (!opt.value) return; // Saltear el "—"
+      const val = opt.value.toLowerCase();
+      let visible = true;
+
+      if (isLona) {
+        // Para lona, ocultar cosas de papel
+        if (/plastificado|encuadernado|barniz|folia|laminado/i.test(val)) visible = false;
+        // Mostrar ojetillos/refuerzo
+        if (/ojetillo|hojalillo|refuerzo|bolsillo/i.test(val)) visible = true;
+      } else if (isPaper) {
+        // Para papel, ocultar ojetillos/hojalillos
+        if (/ojetillo|hojalillo|refuerzo|bolsillo/i.test(val)) visible = false;
+      } else if (isVinilo || isRigid) {
+        if (/encuadernado|ojetillo|hojalillo/i.test(val)) visible = false;
+      }
+
+      opt.style.display = visible ? '' : 'none';
+      if (!visible && termSel.value === opt.value) termSel.value = "";
+    });
+  }
+
+  // 3. Sugerencia de Formato
+  if (formSel && !formSel.value) {
+    if (isLona || isVinilo) {
+      // Si no hay formato seleccionado y es gran formato, sugerir m2 o similar si existe
+      const m2Opt = Array.from(formSel.options).find(o => /m2|metro|lineal|personalizado/i.test(o.value));
+      if (m2Opt) formSel.value = m2Opt.value;
+    }
   }
 }
+
 
 function actualizarResumenOP(){
   const sel = document.getElementById('fOpVinculo'); if(!sel) return;

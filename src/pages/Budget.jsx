@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
 import { Send, CheckCircle, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // Opciones de configuración del formulario
+const FORMATOS = ["A3 (29.7x42cm)", "A4 (21x29.7cm)", "A5 (15x21cm)", "Tarjetas (9x5cm)", "10x15cm", "13x18cm", "20x30cm", "m2 (Metro cuadrado)", "Personalizado / Otro"];
 const SUSTRATOS = ["Papel Mate", "Papel Brillante", "Papel Obra", "Vinilo Autoadhesivo", "Lona Front 440g", "Lona Backlight", "PVC Espumado", "Forex", "Canvas / Tela", "Otro (especificar)"];
 const GRAMAJES_PAPEL = ["90g", "115g", "150g", "170g", "250g", "300g"];
 const TERMINACIONES = ["Sin terminación", "Plastificado mate", "Plastificado brillo", "Barniz UV", "Troquelado", "Encuadernado espiral", "Encuadernado anillado", "Con ojetillos", "Plegado", "Laminado soft touch", "Otro (especificar)"];
@@ -18,7 +20,7 @@ const PRODUCTOS = [
 ];
 
 const SelectWithCustom = ({ label, value, customValue, onChange, onChangeCustom, options, optional, customPlaceholder }) => {
-  const isCustom = value && value.startsWith("Otr");
+  const isCustom = value && (value.startsWith("Otr") || value.startsWith("Perso"));
   return (
     <div>
       <label className="block text-xs font-semibold text-[#18181B] mb-1.5 uppercase tracking-wider">
@@ -63,6 +65,7 @@ export default function Budget() {
     cantidad: "100", cantidadCustom: "",
     sustrato: SUSTRATOS[0], sustratoCustom: "",
     gramaje: GRAMAJES_PAPEL[2],
+    formato: FORMATOS[0], formatoCustom: "",
     terminacion: TERMINACIONES[0], terminacionCustom: "",
     urgencia: URGENCIAS[0],
     tipoArchivo: TIPOS_ARCHIVO[0],
@@ -71,19 +74,60 @@ export default function Budget() {
 
   const set = (key) => (val) => setFormData(prev => ({ ...prev, [key]: val }));
 
+  useEffect(() => {
+    const isPaperNow = formData.sustrato.toLowerCase().includes("papel") || formData.sustrato.toLowerCase().includes("ilustracion");
+    const isLonaNow = formData.sustrato.toLowerCase().includes("lona");
+    
+    // Si ya no es papel, limpiar gramaje
+    if (!isPaperNow && formData.gramaje) {
+      set("gramaje")("");
+    }
+
+    // Verificar si la terminación actual sigue siendo válida
+    const termVal = formData.terminacion.toLowerCase();
+    let termVisible = true;
+    if (isLonaNow) {
+      if (/plastificado|encuadernado|barniz|folia|laminado/i.test(termVal)) termVisible = false;
+    } else if (isPaperNow) {
+      if (/ojetillo|hojalillo|refuerzo|bolsillo/i.test(termVal)) termVisible = false;
+    }
+
+    if (!termVisible) {
+      set("terminacion")(TERMINACIONES[0]); // Reset a "Sin terminación"
+    }
+  }, [formData.sustrato]);
+
   const getFinalVal = (val, customVal) => {
-    if (val && val.startsWith("Otr")) return customVal || "A definir";
+    if (val && (val.startsWith("Otr") || val.startsWith("Perso"))) return customVal || "A definir";
     return val;
   };
+
+  const isPaper = formData.sustrato.toLowerCase().includes("papel") || formData.sustrato.toLowerCase().includes("ilustracion");
+  const isLona = formData.sustrato.toLowerCase().includes("lona");
+  
+  // Filtrar terminaciones según el sustrato
+  const filteredTerminaciones = TERMINACIONES.filter(t => {
+    const val = t.toLowerCase();
+    if (val === "otro (especificar)") return true;
+    if (isLona) {
+      if (/plastificado|encuadernado|barniz|folia|laminado/i.test(val)) return false;
+      return true; // Lona permite ojetillos, etc.
+    }
+    if (isPaper) {
+      if (/ojetillo|hojalillo|refuerzo|bolsillo/i.test(val)) return false;
+      return true;
+    }
+    return true;
+  });
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const finalProduct = getFinalVal(formData.product, formData.productCustom);
     const finalCantidad = getFinalVal(formData.cantidad, formData.cantidadCustom);
     const finalSustrato = getFinalVal(formData.sustrato, formData.sustratoCustom);
+    const finalFormato = getFinalVal(formData.formato, formData.formatoCustom);
     const finalTerminacion = getFinalVal(formData.terminacion, formData.terminacionCustom);
 
-    const isPaper = formData.sustrato.toLowerCase().includes("papel");
     const gramajeInfo = isPaper ? ` (${formData.gramaje})` : "";
 
     const lines = [
@@ -98,6 +142,7 @@ export default function Budget() {
       `Producto: ${finalProduct}`,
       `Cantidad: ${finalCantidad}`,
       `Sustrato / Material: ${finalSustrato}${gramajeInfo}`,
+      `Formato: ${finalFormato}`,
       `Terminación: ${finalTerminacion}`,
       `Urgencia: ${formData.urgencia}`,
       `Archivo: ${formData.tipoArchivo}`,
@@ -107,6 +152,7 @@ export default function Budget() {
     window.open(`https://wa.me/541121918502?text=${encodeURIComponent(lines)}`, "_blank");
     setSubmitted(true);
   };
+
 
   return (
     <div className="pt-32 pb-20 bg-[#FCFBF8] min-h-screen">
@@ -192,7 +238,7 @@ export default function Budget() {
                   <SelectWithCustom label="Sustrato / Material" value={formData.sustrato} customValue={formData.sustratoCustom} onChange={set("sustrato")} onChangeCustom={set("sustratoCustom")} options={SUSTRATOS} customPlaceholder="Especificar el material..." />
                   
                   <AnimatePresence>
-                    {formData.sustrato.toLowerCase().includes("papel") && (
+                    {(formData.sustrato.toLowerCase().includes("papel") || formData.sustrato.toLowerCase().includes("ilustracion")) && (
                       <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
@@ -209,10 +255,13 @@ export default function Budget() {
                     )}
                   </AnimatePresence>
 
-                  <SelectWithCustom label="Terminación" value={formData.terminacion} customValue={formData.terminacionCustom} onChange={set("terminacion")} onChangeCustom={set("terminacionCustom")} options={TERMINACIONES} customPlaceholder="Especificar terminaciones, cortes o extras..." />
+                  <SelectWithCustom label="Formato" value={formData.formato} customValue={formData.formatoCustom} onChange={set("formato")} onChangeCustom={set("formatoCustom")} options={FORMATOS} customPlaceholder="Especificar tamaño (ej: 50x70cm)..." />
+                  <SelectWithCustom label="Terminación" value={formData.terminacion} customValue={formData.terminacionCustom} onChange={set("terminacion")} onChangeCustom={set("terminacionCustom")} options={filteredTerminaciones} customPlaceholder="Especificar terminaciones, cortes o extras..." />
+                  
                   <div className="md:col-span-2">
                     <SelectWithCustom label="Estado del archivo de diseño" value={formData.tipoArchivo} onChange={set("tipoArchivo")} options={TIPOS_ARCHIVO} />
                   </div>
+
                 </div>
               </div>
 
