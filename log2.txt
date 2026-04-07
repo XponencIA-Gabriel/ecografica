@@ -1,5 +1,0 @@
-commit d752f36781cf5f0a691ae78ae9a7c7c5502cde40
-Author: Gabriel <gngonzalez86@gmail.com>
-Date:   Wed Apr 1 17:15:51 2026 -0300
-
-    feat: deploy-ready for Render - auto-seed catalog, DB integration, SPA + ERP

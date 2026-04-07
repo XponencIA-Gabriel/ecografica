@@ -3,7 +3,8 @@ import { Send, CheckCircle, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // Opciones de configuración del formulario
-const SUSTRATOS = ["Estándar (incluido)", "Papel mate 150g", "Papel brillante 150g", "Papel obra 90g", "Vinilo autoadhesivo", "Lona 440g", "PVC espumado 3mm", "PVC espumado 5mm", "Forex 5mm", "Canvas", "Tela", "Otro (especificar)"];
+const SUSTRATOS = ["Papel Mate", "Papel Brillante", "Papel Obra", "Vinilo Autoadhesivo", "Lona Front 440g", "Lona Backlight", "PVC Espumado", "Forex", "Canvas / Tela", "Otro (especificar)"];
+const GRAMAJES_PAPEL = ["90g", "115g", "150g", "170g", "250g", "300g"];
 const TERMINACIONES = ["Sin terminación", "Plastificado mate", "Plastificado brillo", "Barniz UV", "Troquelado", "Encuadernado espiral", "Encuadernado anillado", "Con ojetillos", "Plegado", "Laminado soft touch", "Otro (especificar)"];
 const CANTIDADES = ["1", "10", "25", "50", "100", "250", "500", "1000", "2000", "5000", "Otra"];
 const URGENCIAS = ["Normal (5-7 días hábiles)", "Urgente (2-4 días hábiles)", "Express (24-48hs, consultar disponibilidad)"];
@@ -61,6 +62,7 @@ export default function Budget() {
     product: PRODUCTOS[0], productCustom: "",
     cantidad: "100", cantidadCustom: "",
     sustrato: SUSTRATOS[0], sustratoCustom: "",
+    gramaje: GRAMAJES_PAPEL[2],
     terminacion: TERMINACIONES[0], terminacionCustom: "",
     urgencia: URGENCIAS[0],
     tipoArchivo: TIPOS_ARCHIVO[0],
@@ -81,6 +83,9 @@ export default function Budget() {
     const finalSustrato = getFinalVal(formData.sustrato, formData.sustratoCustom);
     const finalTerminacion = getFinalVal(formData.terminacion, formData.terminacionCustom);
 
+    const isPaper = formData.sustrato.toLowerCase().includes("papel");
+    const gramajeInfo = isPaper ? ` (${formData.gramaje})` : "";
+
     const lines = [
       `📋 *Presupuesto a medida — Ecográfica*`,
       ``,
@@ -92,7 +97,7 @@ export default function Budget() {
       `🖨️ *Detalles del pedido:*`,
       `Producto: ${finalProduct}`,
       `Cantidad: ${finalCantidad}`,
-      `Sustrato / Material: ${finalSustrato}`,
+      `Sustrato / Material: ${finalSustrato}${gramajeInfo}`,
       `Terminación: ${finalTerminacion}`,
       `Urgencia: ${formData.urgencia}`,
       `Archivo: ${formData.tipoArchivo}`,
@@ -184,7 +189,26 @@ export default function Budget() {
                   </div>
                   <SelectWithCustom label="Cantidad estimada" value={formData.cantidad} customValue={formData.cantidadCustom} onChange={set("cantidad")} onChangeCustom={set("cantidadCustom")} options={CANTIDADES} customPlaceholder="Ej: 300, 1500, etc." />
                   <SelectWithCustom label="Urgencia" value={formData.urgencia} onChange={set("urgencia")} options={URGENCIAS} />
-                  <SelectWithCustom label="Sustrato / Material" value={formData.sustrato} customValue={formData.sustratoCustom} onChange={set("sustrato")} onChangeCustom={set("sustratoCustom")} options={SUSTRATOS} customPlaceholder="Especificar el material o gramaje deseado..." />
+                  <SelectWithCustom label="Sustrato / Material" value={formData.sustrato} customValue={formData.sustratoCustom} onChange={set("sustrato")} onChangeCustom={set("sustratoCustom")} options={SUSTRATOS} customPlaceholder="Especificar el material..." />
+                  
+                  <AnimatePresence>
+                    {formData.sustrato.toLowerCase().includes("papel") && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <SelectWithCustom 
+                          label="Gramaje del papel" 
+                          value={formData.gramaje} 
+                          onChange={set("gramaje")} 
+                          options={GRAMAJES_PAPEL} 
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
                   <SelectWithCustom label="Terminación" value={formData.terminacion} customValue={formData.terminacionCustom} onChange={set("terminacion")} onChangeCustom={set("terminacionCustom")} options={TERMINACIONES} customPlaceholder="Especificar terminaciones, cortes o extras..." />
                   <div className="md:col-span-2">
                     <SelectWithCustom label="Estado del archivo de diseño" value={formData.tipoArchivo} onChange={set("tipoArchivo")} options={TIPOS_ARCHIVO} />

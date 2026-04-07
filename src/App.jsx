@@ -462,7 +462,9 @@ const Footer = () => (
   <footer className="bg-[#FCFBF8] border-t border-black/5 py-8 px-6">
     <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <img src="/assets/logo.svg?v=3" alt="Ecográfica Logo" className="h-6" />
-      <p className="text-[#6B6B6B] text-sm">© 2026 Ecográfica. Todos los derechos reservados.</p>
+      <p className="text-[#6B6B6B] text-sm">
+        © 2026 Ecográfica. Desarrollado por <strong>Gabriel Gonzalez</strong>.
+      </p>
     </div>
   </footer>
 )

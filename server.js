@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════
-//  GRÁFICA PRO — Backend Node.js + Express + PostgreSQL
+//  GRÁFICA PRO — Desarrollado por Gabriel Gonzalez
 // ═══════════════════════════════════════════════════════
 import express from 'express';
 import session from 'express-session';

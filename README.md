@@ -108,4 +108,6 @@ Para el correcto funcionamiento del sistema, configurar:
 
 ---
 
-*Desarrollado para Ecográfica — 2026*
+---
+
+*Desarrollado por **Gabriel Gonzalez** para Ecográfica — 2026*

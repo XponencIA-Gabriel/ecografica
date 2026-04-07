@@ -1,6 +1,0 @@
-# HTTrack Website Copier Cookie File
-# This file format is compatible with Netscape cookies
-ecografica.com.ar	TRUE	/	FALSE	1999999999	woocommerce_items_in_cart	1
-ecografica.com.ar	TRUE	/	FALSE	1999999999	wp_woocommerce_session_edd159ee90054b64f08f1a2dc363f944	t_d394d2a9f8dff74fee56c9eaea604d%7C1775164641%7C1775078241%7C%24generic%24LtM95O6_-_eII9UsKzjlyTOFZZn1O-dcFw2aJE7g
-ecografica.com.ar	TRUE	/	FALSE	1999999999	woocommerce_cart_hash	b404881e2f492a4b028bc510607dfe0a
-

@@ -429,6 +429,9 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
     <div class="lf"><label>Contraseña</label><input type="password" id="liP" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
     <button class="lbtn" id="loginBtn" onclick="doLogin()">Ingresar →</button>
     <div class="lerr" id="liErr"></div>
+    <div style="text-align:center;margin-top:20px;font-size:0.68rem;color:var(--ink3);opacity:0.8">
+      Desarrollado por <strong>Gabriel Gonzalez</strong>
+    </div>
   </div>
 </div>
 
@@ -448,6 +451,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
     <button class="ntab adm" id="tabCfg" onclick="goPage('config',this)" style="display:none">⚙️ Config</button>
     <div class="nsp"></div>
     <div class="ninfo">
+      <span style="font-size:0.65rem;color:rgba(255,255,255,0.35);margin-right:10px;font-weight:400;letter-spacing:0.02em">Desarrollado por Gabriel Gonzalez</span>
       <span class="rbadge admin" id="roleBadge">Admin</span>
       <span class="uname" id="navUser">admin</span>
       <button class="nbtn" onclick="doLogout()">Salir</button>
@@ -1441,12 +1445,27 @@ function renderOpcionesImprenta(){
   ];
   el.innerHTML = grupos.map(g=>{
     const opts = (opciones[g.key]||[]);
-    return `<div class="fg"><label>${g.lbl}</label>
-      <select id="${g.id}">
+    const onchange = g.id==='fSustrato' ? 'onchange="checkIntelligentFields()"' : '';
+    return `<div class="fg" data-field-id="${g.id}"><label>${g.lbl}</label>
+      <select id="${g.id}" ${onchange}>
         <option value="">—</option>
         ${opts.map(o=>`<option value="${escH(o)}">${escH(o)}</option>`).join('')}
       </select></div>`;
   }).join('');
+}
+
+function checkIntelligentFields() {
+  const sus = document.getElementById('fSustrato')?.value || "";
+  const gramRow = document.querySelector('[data-field-id="fGramaje"]');
+  const gramSel = document.getElementById('fGramaje');
+  
+  // Lógica: Si es Lona, Vinilo, PVC, Cuero, Tela o similar, ocultar gramaje de papel
+  const ocultarGramaje = /lona|vinilo|pvc|cuero|tela|forex|acrilico|autoadhesivo/i.test(sus);
+  
+  if (gramRow) {
+    gramRow.style.display = ocultarGramaje ? 'none' : '';
+    if (ocultarGramaje && gramSel) gramSel.value = ""; // Limpiar para evitar basura
+  }
 }
 
 function actualizarResumenOP(){
