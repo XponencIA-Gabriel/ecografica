@@ -1905,10 +1905,12 @@ function poblarSelectCatalogo() {
 
 // -- Reglas Inteligentes de Materiales --
 const reglasMateriales = {
-  "Banners y Lonas": { sustratos: ["Lona front", "Lona back", "Vinilo", "Tela bandera"], formatos: ["Personalizado"] },
-  "Tarjetas y Entradas": { sustratos: ["Papel ilustración", "Papel obra", "Opalina"], formatos: ["9x5cm", "8.5x5.5cm", "10x15cm", "Personalizado"] },
-  "Folletos y Volantes": { sustratos: ["Papel ilustración", "Papel obra", "Bond"], formatos: ["A4", "A5", "A6", "10x15cm", "Personalizado"] },
-  "Ploteo y Vinilos": { sustratos: ["Vinilo", "Vinilo microperforado", "Vinilo transparente"], formatos: ["Personalizado", "100x70cm"] }
+  "Banners y Lonas": { sustratos: ["Lona front", "Lona back", "Vinilo", "Tela bandera", "Canvas / Tela"], formatos: ["Personalizado", "100x70cm"] },
+  "Tarjetas y Entradas": { sustratos: ["Papel ilustración", "Papel obra", "Opalina", "Papel Mate", "Papel Brillante"], formatos: ["9x5cm", "8.5x5.5cm", "10x15cm", "Personalizado"] },
+  "Folletos y Volantes": { sustratos: ["Papel ilustración", "Papel obra", "Bond", "Vegetal", "Papel Mate", "Papel Brillante"], formatos: ["A4", "A5", "A6", "10x15cm", "Personalizado"] },
+  "Ploteo y Vinilos": { sustratos: ["Vinilo", "Vinilo microperforado", "Vinilo transparente", "Vinilo Autoadhesivo"], formatos: ["Personalizado", "100x70cm"] },
+  "Rígidos": { sustratos: ["PVC Espumado", "Forex", "Alto Impacto", "Polifan"], formatos: ["Personalizado", "100x70cm"] },
+  "Textil": { sustratos: ["Canvas / Tela", "Tela bandera", "Friselina"], formatos: ["Personalizado"] }
 };
 
 function aplicarReglasDropdowns(categoria, prefijo) {
@@ -1954,6 +1956,7 @@ function seleccionarProductoRapido() {
     const qty = parseFloat(document.getElementById('fCantidad').value) || 1;
     document.getElementById('fMonto').value = Math.round(prod.precio_ars * qty * 100) / 100;
     aplicarReglasDropdowns(prod.categoria_nombre, 'f');
+    if (typeof checkIntelligentFields === 'function') checkIntelligentFields();
     calcMovPedido();
   }
 }
@@ -1967,6 +1970,8 @@ function seleccionarProductoModal() {
     const qty = parseFloat(document.getElementById('opCantidad').value) || 1;
     document.getElementById('opPrecio').value = Math.round(prod.precio_ars * qty * 100) / 100;
     aplicarReglasDropdowns(prod.categoria_nombre, 'op');
+    // Para el modal usamos una lógica similar pero el campo se llama distinto. 
+    // Por ahora checkIntelligentFields solo actua sobre 'f-', deberíamos extenderlo o simplemente dejarlo así.
     calcOP();
   }
 }

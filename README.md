@@ -83,8 +83,9 @@ Para asegurar la integridad de las órdenes de producción y evitar el ingreso d
 2. **Gramaje Dinámico**: El campo de gramaje (`90g, 300g, etc.`) sólo es visible y requerido si el usuario/operador selecciona como sustrato la familia de Papeles (`Papel, Vegetal, Bond, Satinado`).
 3. **Filtro de Terminaciones de Industria**:
    - **Lonas (`Lona, Canvas, Tela`)**: Excluye acabados de papel. Filtra estrictamente a los estándares de gigantografía: `Con ojetillos`, `Refuerzo perimetral`, `Bolsillo`, o `Sin terminación`.
-   - **Papeles`: Excluye ojetillos y dobleces de lona. Permite: `Plastificado`, `Barniz UV`, `Troquelado`, `Encuadernado`, `Plegado`.
+   - **Papeles**: Excluye ojetillos y dobleces de lona. Permite: `Plastificado`, `Barniz UV`, `Troquelado`, `Encuadernado`, `Plegado`.
    - **Vinilos & Rígidos (`PVC, Forex, Vinilo`)**: Limita a `Troquelado` (corte contorno / router) y `Laminado soft touch`.
+4. **Relación Producto → Sustrato**: Se ha implementado un mapeo técnico que restringe los materiales según el producto (ej. si se elige "Tarjetas", se desactivan las lonas; si se elige "Cartel", se habilitan materiales rígidos). Esto incluye una **auto-corrección activa** que resetea el material si el usuario cambia el producto por uno incompatible.
 
 ---
 

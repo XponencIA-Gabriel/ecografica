@@ -19,6 +19,29 @@ const PRODUCTOS = [
   "Diseño gráfico (logo, identidad)", "Packaging", "Otro (especificar)"
 ];
 
+const PRODUCT_RULES = {
+  "Tarjetas de presentación": ["Papel Mate", "Papel Brillante", "Papel Obra"],
+  "Flyers A5 / A4": ["Papel Mate", "Papel Brillante", "Papel Obra"],
+  "Folleto díptico / tríptico": ["Papel Mate", "Papel Brillante", "Papel Obra"],
+  "Afiche / Póster": ["Papel Mate", "Papel Brillante", "Papel Obra", "Vinilo Autoadhesivo"],
+  "Stickers / Etiquetas": ["Vinilo Autoadhesivo", "Papel Brillante"],
+  "Banner con portabanner": ["Lona Front 440g", "Vinilo Autoadhesivo"],
+  "Lona / Vinilo gran formato": ["Lona Front 440g", "Lona Backlight", "Vinilo Autoadhesivo", "Canvas / Tela"],
+  "Roll Up": ["Lona Front 440g", "Lona Backlight", "Vinilo Autoadhesivo"],
+  "Back de prensa": ["Lona Front 440g", "Lona Backlight", "Vinilo Autoadhesivo"],
+  "Cartel PVC / Forex": ["PVC Espumado", "Forex", "Vinilo Autoadhesivo"],
+  "Letras corpóreas": ["PVC Espumado", "Forex"],
+  "Señalética": ["PVC Espumado", "Forex", "Vinilo Autoadhesivo"],
+  "Remera estampada": ["Canvas / Tela"],
+  "Buzo / Campera": ["Canvas / Tela"],
+  "Bolsa de tela": ["Canvas / Tela"],
+  "Taza sublimada": ["Otro (especificar)"],
+  "Diseño gráfico (logo, identidad)": SUSTRATOS,
+  "Packaging": SUSTRATOS,
+  "Otro (especificar)": SUSTRATOS,
+};
+
+
 const SelectWithCustom = ({ label, value, customValue, onChange, onChangeCustom, options, optional, customPlaceholder }) => {
   const isCustom = value && (value.startsWith("Otr") || value.startsWith("Perso"));
   return (
@@ -74,6 +97,14 @@ export default function Budget() {
 
   const set = (key) => (val) => setFormData(prev => ({ ...prev, [key]: val }));
 
+  // Reglas inteligentes: Producto -> Sustrato
+  useEffect(() => {
+    const allowed = PRODUCT_RULES[formData.product];
+    if (allowed && !allowed.includes(formData.sustrato) && formData.sustrato !== "Otro (especificar)") {
+      set("sustrato")(allowed[0]);
+    }
+  }, [formData.product]);
+
   useEffect(() => {
     const sVal = formData.sustrato.toLowerCase();
     const isPaperNow = sVal.includes("papel") || sVal.includes("ilustracion") || sVal.includes("vegetal") || sVal.includes("bond") || sVal.includes("satinado");
@@ -104,6 +135,7 @@ export default function Budget() {
     }
   }, [formData.sustrato]);
 
+
   const getFinalVal = (val, customVal) => {
     if (val && (val.startsWith("Otr") || val.startsWith("Perso"))) return customVal || "A definir";
     return val;
@@ -115,6 +147,13 @@ export default function Budget() {
   const isVinilo = sVal.includes("vinilo");
   const isRigido = sVal.includes("pvc") || sVal.includes("forex");
   
+  // Filtrar sustratos según el producto
+  const allowedSustratos = PRODUCT_RULES[formData.product] 
+    ? [...PRODUCT_RULES[formData.product], "Otro (especificar)"] 
+    : SUSTRATOS;
+
+  const filteredSustratos = SUSTRATOS.filter(s => allowedSustratos.includes(s));
+
   // Filtrar terminaciones según el sustrato
   const filteredTerminaciones = TERMINACIONES.filter(t => {
     const val = t.toLowerCase();
@@ -248,7 +287,7 @@ export default function Budget() {
                   </div>
                   <SelectWithCustom label="Cantidad estimada" value={formData.cantidad} customValue={formData.cantidadCustom} onChange={set("cantidad")} onChangeCustom={set("cantidadCustom")} options={CANTIDADES} customPlaceholder="Ej: 300, 1500, etc." />
                   <SelectWithCustom label="Urgencia" value={formData.urgencia} onChange={set("urgencia")} options={URGENCIAS} />
-                  <SelectWithCustom label="Sustrato / Material" value={formData.sustrato} customValue={formData.sustratoCustom} onChange={set("sustrato")} onChangeCustom={set("sustratoCustom")} options={SUSTRATOS} customPlaceholder="Especificar el material..." />
+                  <SelectWithCustom label="Sustrato / Material" value={formData.sustrato} customValue={formData.sustratoCustom} onChange={set("sustrato")} onChangeCustom={set("sustratoCustom")} options={filteredSustratos} customPlaceholder="Especificar el material..." />
                   
                   <AnimatePresence>
                     {isPaper && (
