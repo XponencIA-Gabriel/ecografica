@@ -522,7 +522,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
       </select></div><div class="fg"><label>Terminación</label>
       <select id="fTerminacion">
         <option value="">—</option>
-        <option value="Sin terminación">Sin terminación</option><option value="Plastificado mate">Plastificado mate</option><option value="Plastificado brillo">Plastificado brillo</option><option value="Barniz UV">Barniz UV</option><option value="Troquelado">Troquelado</option><option value="Encuadernado espiral">Encuadernado espiral</option><option value="Encuadernado anillado">Encuadernado anillado</option><option value="Con ojetillos">Con ojetillos</option>
+        <option value="Sin terminación">Sin terminación</option><option value="Plastificado mate">Plastificado mate</option><option value="Plastificado brillo">Plastificado brillo</option><option value="Barniz UV">Barniz UV</option><option value="Troquelado">Troquelado</option><option value="Encuadernado espiral">Encuadernado espiral</option><option value="Encuadernado anillado">Encuadernado anillado</option><option value="Plegado">Plegado</option><option value="Laminado soft touch">Laminado soft touch</option><option value="Con ojetillos">Con ojetillos</option><option value="Refuerzo perimetral">Refuerzo perimetral</option><option value="Bolsillo">Bolsillo</option><option value="Otro (especificar)">Otro (especificar)</option>
       </select></div></div>
                 <div class="g2" style="margin-bottom:8px">
                   <div class="fg">
@@ -1461,8 +1461,8 @@ function checkIntelligentFields() {
   const termSel = document.getElementById('fTerminacion');
   const formSel = document.getElementById('fFormato');
   
-  const isPaper = /papel|ilustracion|obra|cartulina/i.test(sus);
-  const isLona  = /lona/i.test(sus);
+  const isPaper = /papel|ilustracion|obra|cartulina|vegetal|bond|satinado/i.test(sus);
+  const isLona  = /lona|canvas|tela/i.test(sus);
   const isVinilo = /vinilo/i.test(sus);
   const isRigid = /pvc|forex|acrilico|madera|polifan/i.test(sus);
 
@@ -1475,20 +1475,20 @@ function checkIntelligentFields() {
   // 2. Filtrado de Terminaciones
   if (termSel) {
     Array.from(termSel.options).forEach(opt => {
-      if (!opt.value) return; // Saltear el "—"
       const val = opt.value.toLowerCase();
+      if (!val || val === "—" || val === "sin terminación" || val === "otro (especificar)") {
+        opt.style.display = '';
+        return;
+      }
+      
       let visible = true;
 
       if (isLona) {
-        // Para lona, ocultar cosas de papel
-        if (/plastificado|encuadernado|barniz|folia|laminado/i.test(val)) visible = false;
-        // Mostrar ojetillos/refuerzo
-        if (/ojetillo|hojalillo|refuerzo|bolsillo/i.test(val)) visible = true;
+        if (!/ojetillo|refuerzo|bolsillo/i.test(val)) visible = false;
       } else if (isPaper) {
-        // Para papel, ocultar ojetillos/hojalillos
-        if (/ojetillo|hojalillo|refuerzo|bolsillo/i.test(val)) visible = false;
+        if (/ojetillo|refuerzo|bolsillo/i.test(val)) visible = false;
       } else if (isVinilo || isRigid) {
-        if (/encuadernado|ojetillo|hojalillo/i.test(val)) visible = false;
+        if (!/troquelado|laminado soft touch/i.test(val)) visible = false;
       }
 
       opt.style.display = visible ? '' : 'none';

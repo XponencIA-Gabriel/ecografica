@@ -4,10 +4,10 @@ import { Send, CheckCircle, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // Opciones de configuración del formulario
-const FORMATOS = ["A3 (29.7x42cm)", "A4 (21x29.7cm)", "A5 (15x21cm)", "Tarjetas (9x5cm)", "10x15cm", "13x18cm", "20x30cm", "m2 (Metro cuadrado)", "Personalizado / Otro"];
+const FORMATOS = ["A3", "A4", "A5", "A6", "Carta", "Oficio", "9x5cm", "8.5x5.5cm", "100x70cm", "Personalizado"];
 const SUSTRATOS = ["Papel Mate", "Papel Brillante", "Papel Obra", "Vinilo Autoadhesivo", "Lona Front 440g", "Lona Backlight", "PVC Espumado", "Forex", "Canvas / Tela", "Otro (especificar)"];
 const GRAMAJES_PAPEL = ["90g", "115g", "150g", "170g", "250g", "300g"];
-const TERMINACIONES = ["Sin terminación", "Plastificado mate", "Plastificado brillo", "Barniz UV", "Troquelado", "Encuadernado espiral", "Encuadernado anillado", "Con ojetillos", "Plegado", "Laminado soft touch", "Otro (especificar)"];
+const TERMINACIONES = ["Sin terminación", "Plastificado mate", "Plastificado brillo", "Barniz UV", "Troquelado", "Encuadernado espiral", "Encuadernado anillado", "Plegado", "Laminado soft touch", "Con ojetillos", "Refuerzo perimetral", "Bolsillo", "Otro (especificar)"];
 const CANTIDADES = ["1", "10", "25", "50", "100", "250", "500", "1000", "2000", "5000", "Otra"];
 const URGENCIAS = ["Normal (5-7 días hábiles)", "Urgente (2-4 días hábiles)", "Express (24-48hs, consultar disponibilidad)"];
 const TIPOS_ARCHIVO = ["Ya tengo el diseño listo (PDF, AI, PSD)", "Necesito ayuda con el diseño", "Tengo una referencia / idea pero sin archivo"];
@@ -75,8 +75,11 @@ export default function Budget() {
   const set = (key) => (val) => setFormData(prev => ({ ...prev, [key]: val }));
 
   useEffect(() => {
-    const isPaperNow = formData.sustrato.toLowerCase().includes("papel") || formData.sustrato.toLowerCase().includes("ilustracion");
-    const isLonaNow = formData.sustrato.toLowerCase().includes("lona");
+    const sVal = formData.sustrato.toLowerCase();
+    const isPaperNow = sVal.includes("papel") || sVal.includes("ilustracion") || sVal.includes("vegetal") || sVal.includes("bond") || sVal.includes("satinado");
+    const isLonaNow = sVal.includes("lona") || sVal.includes("canvas") || sVal.includes("tela");
+    const isViniloNow = sVal.includes("vinilo");
+    const isRigidoNow = sVal.includes("pvc") || sVal.includes("forex");
     
     // Si ya no es papel, limpiar gramaje
     if (!isPaperNow && formData.gramaje) {
@@ -86,10 +89,14 @@ export default function Budget() {
     // Verificar si la terminación actual sigue siendo válida
     const termVal = formData.terminacion.toLowerCase();
     let termVisible = true;
-    if (isLonaNow) {
-      if (/plastificado|encuadernado|barniz|folia|laminado/i.test(termVal)) termVisible = false;
-    } else if (isPaperNow) {
-      if (/ojetillo|hojalillo|refuerzo|bolsillo/i.test(termVal)) termVisible = false;
+    if (termVal !== "otro (especificar)" && termVal !== "sin terminación") {
+      if (isLonaNow) {
+        if (!/ojetillo|refuerzo|bolsillo/i.test(termVal)) termVisible = false;
+      } else if (isPaperNow) {
+        if (/ojetillo|refuerzo|bolsillo/i.test(termVal)) termVisible = false;
+      } else if (isViniloNow || isRigidoNow) {
+        if (!/troquelado|laminado soft touch/i.test(termVal)) termVisible = false;
+      }
     }
 
     if (!termVisible) {
@@ -102,20 +109,26 @@ export default function Budget() {
     return val;
   };
 
-  const isPaper = formData.sustrato.toLowerCase().includes("papel") || formData.sustrato.toLowerCase().includes("ilustracion");
-  const isLona = formData.sustrato.toLowerCase().includes("lona");
+  const sVal = formData.sustrato.toLowerCase();
+  const isPaper = sVal.includes("papel") || sVal.includes("ilustracion") || sVal.includes("vegetal") || sVal.includes("bond") || sVal.includes("satinado");
+  const isLona = sVal.includes("lona") || sVal.includes("canvas") || sVal.includes("tela");
+  const isVinilo = sVal.includes("vinilo");
+  const isRigido = sVal.includes("pvc") || sVal.includes("forex");
   
   // Filtrar terminaciones según el sustrato
   const filteredTerminaciones = TERMINACIONES.filter(t => {
     const val = t.toLowerCase();
-    if (val === "otro (especificar)") return true;
+    if (val === "otro (especificar)" || val === "sin terminación") return true;
+    
     if (isLona) {
-      if (/plastificado|encuadernado|barniz|folia|laminado/i.test(val)) return false;
-      return true; // Lona permite ojetillos, etc.
+      return /ojetillo|refuerzo|bolsillo/i.test(val);
     }
     if (isPaper) {
-      if (/ojetillo|hojalillo|refuerzo|bolsillo/i.test(val)) return false;
+      if (/ojetillo|refuerzo|bolsillo/i.test(val)) return false;
       return true;
+    }
+    if (isVinilo || isRigido) {
+      return /troquelado|laminado soft touch/i.test(val);
     }
     return true;
   });
@@ -238,7 +251,7 @@ export default function Budget() {
                   <SelectWithCustom label="Sustrato / Material" value={formData.sustrato} customValue={formData.sustratoCustom} onChange={set("sustrato")} onChangeCustom={set("sustratoCustom")} options={SUSTRATOS} customPlaceholder="Especificar el material..." />
                   
                   <AnimatePresence>
-                    {(formData.sustrato.toLowerCase().includes("papel") || formData.sustrato.toLowerCase().includes("ilustracion")) && (
+                    {isPaper && (
                       <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
